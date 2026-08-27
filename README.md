@@ -16,6 +16,12 @@
 |:---:|:---:|:---:|:---:|:---:|
 | ![Home](screenshots/home.png) | ![Pairing](screenshots/receive.png) | ![Gallery](screenshots/gallery.png) | ![Transfer](screenshots/transfer.png) | ![Received log](screenshots/received.png) |
 
+Dark mode:
+
+| Home | Pairing (receiver) | Gallery browse | Transfer in progress | Received log |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Home dark](screenshots/home-dark.png) | ![Pairing dark](screenshots/receive-dark.png) | ![Gallery dark](screenshots/gallery-dark.png) | ![Transfer dark](screenshots/transfer-dark.png) | ![Received log dark](screenshots/received-dark.png) |
+
 ---
 
 ## Features

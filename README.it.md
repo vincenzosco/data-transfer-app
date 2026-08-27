@@ -16,6 +16,12 @@
 |:---:|:---:|:---:|:---:|:---:|
 | ![Home](screenshots/home.png) | ![Abbinamento](screenshots/receive.png) | ![Galleria](screenshots/gallery.png) | ![Trasferimento](screenshots/transfer.png) | ![Registro ricevuto](screenshots/received.png) |
 
+Modalità scura:
+
+| Home | Abbinamento (ricevente) | Esplora galleria | Trasferimento in corso | Registro ricevuto |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Home scura](screenshots/home-dark.png) | ![Abbinamento scuro](screenshots/receive-dark.png) | ![Galleria scura](screenshots/gallery-dark.png) | ![Trasferimento scuro](screenshots/transfer-dark.png) | ![Registro ricevuto scuro](screenshots/received-dark.png) |
+
 ---
 
 ## Funzionalità
