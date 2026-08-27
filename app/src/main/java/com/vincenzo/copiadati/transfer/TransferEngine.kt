@@ -51,8 +51,8 @@ class TransferEngine(
     }
 
     /**
-     * Opens the connection and performs the handshake. Returns a session ready for
-     * [ConnectedSession.send] or [ConnectedSession.receive].
+     * Opens the Wi-Fi Direct connection and performs the handshake. Returns a
+     * session ready for [ConnectedSession.send] or [ConnectedSession.receive].
      *
      * [pairingCode] is the code shown by the receiver and entered/scanned by the
      * sender: it is verified during the handshake.
@@ -64,44 +64,103 @@ class TransferEngine(
         pairingCode: String,
     ): ConnectedSession = withContext(Dispatchers.IO) {
         cancelled.set(false)
-        val socket: Socket
         if (info.isGroupOwner) {
-            val server = ServerSocket(TransferProtocol.PORT)
-            server.soTimeout = 60_000
-            activeServer = server
-            socket = try {
-                server.accept()
-            } catch (e: SocketTimeoutException) {
-                throw TransferException(strings().noPeerConnected)
-            } finally {
-                activeServer = null
-                runCatching { server.close() }
-            }
+            listenInternal(TransferProtocol.PORT, myName, myIntent) { pairingCode }
         } else {
-            val address = info.groupOwnerAddress
+            val address = info.groupOwnerAddress?.hostAddress
                 ?: throw TransferException(strings().networkAddressUnavailable)
-            socket = Socket()
-            activeSocket = socket
-            try {
-                socket.connect(InetSocketAddress(address, TransferProtocol.PORT), 30_000)
-            } catch (e: Exception) {
-                runCatching { socket.close() }
-                activeSocket = null
-                throw TransferException(strings().peerUnreachable)
-            }
+            connectToHostInternal(address, TransferProtocol.PORT, myName, myIntent, pairingCode)
         }
+    }
+
+    /**
+     * Receiver side of the Wi-Fi network fallback: binds the mDNS-advertised
+     * port, accepts one connection and performs the handshake. The pairing code
+     * is fetched through [pairingCodeProvider] right before the handshake, so a
+     * code that expired while waiting for the connection is regenerated.
+     */
+    suspend fun listen(
+        myName: String,
+        myIntent: TransferIntent,
+        pairingCodeProvider: () -> String,
+    ): ConnectedSession = withContext(Dispatchers.IO) {
+        cancelled.set(false)
+        listenInternal(TransferProtocol.NETWORK_PORT, myName, myIntent, pairingCodeProvider)
+    }
+
+    /**
+     * Sender side of the Wi-Fi network fallback: connects to the host/port
+     * advertised by the receiver over mDNS and performs the handshake.
+     */
+    suspend fun connectToHost(
+        host: String,
+        port: Int,
+        myName: String,
+        myIntent: TransferIntent,
+        pairingCode: String,
+    ): ConnectedSession = withContext(Dispatchers.IO) {
+        cancelled.set(false)
+        connectToHostInternal(host, port, myName, myIntent, pairingCode)
+    }
+
+    private suspend fun listenInternal(
+        port: Int,
+        myName: String,
+        myIntent: TransferIntent,
+        pairingCodeProvider: () -> String,
+    ): ConnectedSession {
+        val server = ServerSocket(port)
+        server.soTimeout = 60_000
+        activeServer = server
+        val socket = try {
+            server.accept()
+        } catch (e: SocketTimeoutException) {
+            throw TransferException(strings().noPeerConnected)
+        } finally {
+            activeServer = null
+            runCatching { server.close() }
+        }
+        return establishSession(socket, serverSide = true, myName, myIntent, pairingCodeProvider())
+    }
+
+    private suspend fun connectToHostInternal(
+        host: String,
+        port: Int,
+        myName: String,
+        myIntent: TransferIntent,
+        pairingCode: String,
+    ): ConnectedSession {
+        val socket = Socket()
+        activeSocket = socket
+        try {
+            socket.connect(InetSocketAddress(host, port), 30_000)
+        } catch (e: Exception) {
+            runCatching { socket.close() }
+            activeSocket = null
+            throw TransferException(strings().peerUnreachable)
+        }
+        return establishSession(socket, serverSide = false, myName, myIntent, pairingCode)
+    }
+
+    /** Wraps the socket with the handshake and returns a ready session. */
+    private suspend fun establishSession(
+        socket: Socket,
+        serverSide: Boolean,
+        myName: String,
+        myIntent: TransferIntent,
+        pairingCode: String,
+    ): ConnectedSession {
         activeSocket = socket
         socket.soTimeout = 0
         socket.keepAlive = true
-
         try {
-            val (input, output, handshake) = if (info.isGroupOwner) {
+            val (input, output, handshake) = if (serverSide) {
                 TransferProtocol.serverHandshake(socket, myName, myIntent, pairingCode, strings())
             } else {
                 val (out, inp, hs) = TransferProtocol.clientHandshake(socket, myName, myIntent, pairingCode, strings())
                 Triple(inp, out, hs)
             }
-            ConnectedSession(socket, input, output, handshake.peerName)
+            return ConnectedSession(socket, input, output, handshake.peerName)
         } catch (e: Exception) {
             runCatching { socket.close() }
             activeSocket = null

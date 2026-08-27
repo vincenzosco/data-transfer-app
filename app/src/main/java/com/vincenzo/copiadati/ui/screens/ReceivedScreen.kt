@@ -41,7 +41,7 @@ import com.vincenzo.copiadati.ui.ScreenHeader
 import com.vincenzo.copiadati.ui.callTypeLabel
 import com.vincenzo.copiadati.ui.formatDateTime
 import com.vincenzo.copiadati.ui.formatDuration
-import com.vincenzo.copiadati.ui.theme.Accent
+
 
 @Composable
 fun ReceivedScreen(
@@ -155,7 +155,11 @@ private fun TabCell(
         MonoText(
             text = "$count",
             fontSize = 12.sp,
-            color = if (selected) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
         )
     }
 }

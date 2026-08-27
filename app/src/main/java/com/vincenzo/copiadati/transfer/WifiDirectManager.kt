@@ -33,10 +33,19 @@ class WifiDirectManager(
         fun onConnectionInfo(info: WifiP2pInfo)
         fun onThisDeviceChanged(name: String)
         fun onError(message: String)
+
+        /** Wi-Fi Direct is present but disabled (e.g. the radio is off). */
+        fun onWifiDirectUnavailable() {}
+
+        /** The device has no Wi-Fi Direct support at all. */
+        fun onWifiDirectUnsupported() {}
     }
 
     private val manager: WifiP2pManager? =
         context.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager
+
+    /** Whether the device reports any Wi-Fi Direct support. */
+    val isSupported: Boolean get() = manager != null
 
     private var channel: WifiP2pManager.Channel? = null
     private var listener: Listener? = null
@@ -60,7 +69,7 @@ class WifiDirectManager(
                 WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION -> {
                     val state = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1)
                     if (state != WifiP2pManager.WIFI_P2P_STATE_ENABLED) {
-                        listener?.onError(strings().wifiDirectUnavailable)
+                        listener?.onWifiDirectUnavailable()
                     }
                 }
 
@@ -84,7 +93,7 @@ class WifiDirectManager(
     fun start(listener: Listener) {
         this.listener = listener
         val mgr = manager ?: run {
-            listener.onError(strings().wifiDirectUnsupported)
+            listener.onWifiDirectUnsupported()
             return
         }
         channel = mgr.initialize(context, Looper.getMainLooper(), null)
@@ -140,7 +149,7 @@ class WifiDirectManager(
                 override fun onSuccess() = Unit
                 override fun onFailure(reason: Int) {
                     if (reason == WifiP2pManager.P2P_UNSUPPORTED) {
-                        listener?.onError(strings().wifiDirectUnsupported)
+                        listener?.onWifiDirectUnsupported()
                     } else if (reason == WifiP2pManager.BUSY) {
                         // Retry on the next loop.
                     } else {

@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -42,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,12 +75,13 @@ import com.vincenzo.copiadati.ui.SectionLabel
 import com.vincenzo.copiadati.ui.StatusPill
 import com.vincenzo.copiadati.ui.TonalIcon
 import com.vincenzo.copiadati.ui.LocalStrings
+import com.vincenzo.copiadati.ui.PrimaryButton
 import com.vincenzo.copiadati.ui.decodeQrCode
+import com.vincenzo.copiadati.ui.formatCountdown
 import com.vincenzo.copiadati.ui.qrBitmap
-import com.vincenzo.copiadati.ui.theme.Accent
-import com.vincenzo.copiadati.ui.theme.Danger
-import com.vincenzo.copiadati.ui.theme.Ok
+import com.vincenzo.copiadati.ui.theme.LocalPairing
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -95,7 +99,7 @@ fun ConnectScreen(
     Column(modifier = modifier.fillMaxSize()) {
         ScreenHeader(
             title = if (mode == ConnectMode.SEND) t.sendData else t.receiveData,
-            subtitle = t.wifiDirectSubtitle,
+            subtitle = t.directLinkSubtitle,
             onBack = { vm.goHome() },
         )
         when (mode) {
@@ -172,6 +176,16 @@ private fun SendConnectContent(vm: AppViewModel) {
         )
         Spacer(Modifier.height(16.dp))
 
+        vm.networkNotice?.let { notice ->
+            Banner(
+                icon = Icons.Rounded.Wifi,
+                message = notice,
+                container = MaterialTheme.colorScheme.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(bottom = 14.dp),
+            )
+        }
+
         vm.discoveryError?.let { error ->
             Banner(
                 icon = Icons.Rounded.ErrorOutline,
@@ -195,7 +209,7 @@ private fun SendConnectContent(vm: AppViewModel) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(22.dp),
                             strokeWidth = 2.5.dp,
-                            color = Accent,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(Modifier.width(14.dp))
                         Column {
@@ -291,7 +305,7 @@ private fun SendConnectContent(vm: AppViewModel) {
                         Text(
                             text = it,
                             style = MaterialTheme.typography.bodySmall,
-                            color = Danger,
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                     Spacer(Modifier.height(14.dp))
@@ -351,8 +365,16 @@ private fun PeerCard(peer: PeerDevice, onClick: () -> Unit) {
                 )
                 Spacer(Modifier.height(5.dp))
                 StatusPill(
-                    text = if (peer.isConnected) t.connected else t.inRange,
-                    color = if (peer.isConnected) Ok else MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = when {
+                        peer.isConnected -> t.connected
+                        peer.port > 0 -> t.networkPeerLabel
+                        else -> t.inRange
+                    },
+                    color = when {
+                        peer.isConnected -> MaterialTheme.colorScheme.tertiary
+                        peer.port > 0 -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
             Text(
@@ -376,6 +398,16 @@ private fun PeerCard(peer: PeerDevice, onClick: () -> Unit) {
 @Composable
 private fun ReceiveConnectContent(vm: AppViewModel) {
     val t = LocalStrings.current
+    // Live countdown of the pairing code expiry, ticking once per second.
+    var now by remember { mutableStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = System.currentTimeMillis()
+            delay(1_000)
+        }
+    }
+    val remainingSeconds = ((vm.receiveCodeExpiresAt - now) / 1000).coerceAtLeast(0)
+    val codeExpired = vm.receiveCode.isBlank() || remainingSeconds == 0L
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -385,12 +417,12 @@ private fun ReceiveConnectContent(vm: AppViewModel) {
     ) {
         Spacer(Modifier.height(28.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PulseDot(Accent, modifier = Modifier.size(9.dp))
+            PulseDot(MaterialTheme.colorScheme.primary, modifier = Modifier.size(9.dp))
             Spacer(Modifier.width(10.dp))
             MonoText(
                 text = t.listening,
                 fontSize = 12.sp,
-                color = Accent,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -403,7 +435,12 @@ private fun ReceiveConnectContent(vm: AppViewModel) {
         )
         Spacer(Modifier.height(20.dp))
 
-        PairingCodeCard(code = vm.receiveCode, onRegenerate = vm::regeneratePairingCode)
+        PairingCodeCard(
+            code = vm.receiveCode,
+            expired = codeExpired,
+            remainingSeconds = remainingSeconds,
+            onRegenerate = vm::regeneratePairingCode,
+        )
 
         Spacer(Modifier.height(14.dp))
         Surface(
@@ -436,6 +473,14 @@ private fun ReceiveConnectContent(vm: AppViewModel) {
             textAlign = TextAlign.Center,
         )
 
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = t.receiveNetworkHint,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+
         vm.discoveryError?.let { error ->
             Spacer(Modifier.height(20.dp))
             Banner(icon = Icons.Rounded.ErrorOutline, message = error)
@@ -451,9 +496,18 @@ private fun ReceiveConnectContent(vm: AppViewModel) {
     }
 }
 
-/** Card with the pairing code: large digits and a QR code to show the sender. */
+/**
+ * Card with the pairing code: large digits, a QR code to show the sender and a
+ * live countdown. Once expired, the code and QR disappear and the receiver is
+ * prompted to generate a new one.
+ */
 @Composable
-private fun PairingCodeCard(code: String, onRegenerate: () -> Unit) {
+private fun PairingCodeCard(
+    code: String,
+    expired: Boolean,
+    remainingSeconds: Long,
+    onRegenerate: () -> Unit,
+) {
     val t = LocalStrings.current
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -482,38 +536,68 @@ private fun PairingCodeCard(code: String, onRegenerate: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
 
-            val qr = remember(code) {
-                code.takeIf { it.isNotBlank() }?.let { qrBitmap(it, 512) }
-            }
-            if (qr != null) {
-                Box(
-                    modifier = Modifier
-                        .background(Color.White, RoundedCornerShape(14.dp))
-                        .padding(10.dp),
-                ) {
-                    Image(
-                        bitmap = qr.asImageBitmap(),
-                        contentDescription = t.qrDescription,
-                        modifier = Modifier.size(168.dp),
-                        contentScale = ContentScale.Fit,
-                    )
+            if (expired) {
+                MonoText(
+                    text = t.codeExpired,
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = t.codeExpiredHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(16.dp))
+                PrimaryButton(
+                    text = t.newCode,
+                    onClick = onRegenerate,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                val qr = remember(code) {
+                    code.takeIf { it.isNotBlank() }?.let { qrBitmap(it, 512) }
                 }
-                Spacer(Modifier.height(14.dp))
-            }
+                if (qr != null) {
+                    val pairing = LocalPairing.current
+                    Box(
+                        modifier = Modifier
+                            .border(1.dp, pairing.copy(alpha = 0.35f), RoundedCornerShape(15.dp))
+                            .background(Color.White, RoundedCornerShape(15.dp))
+                            .padding(10.dp),
+                    ) {
+                        Image(
+                            bitmap = qr.asImageBitmap(),
+                            contentDescription = t.qrDescription,
+                            modifier = Modifier.size(168.dp),
+                            contentScale = ContentScale.Fit,
+                        )
+                    }
+                    Spacer(Modifier.height(14.dp))
+                }
 
-            MonoText(
-                text = code.chunked(3).joinToString(" "),
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = t.showCodeHint,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+                MonoText(
+                    text = code.chunked(3).joinToString(" "),
+                    fontSize = 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = LocalPairing.current,
+                )
+                Spacer(Modifier.height(6.dp))
+                MonoText(
+                    text = t.codeExpiresIn(formatCountdown(remainingSeconds)),
+                    fontSize = 12.sp,
+                    color = LocalPairing.current,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = t.showCodeHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
     }
 }

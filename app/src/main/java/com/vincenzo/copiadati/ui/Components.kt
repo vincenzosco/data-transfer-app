@@ -31,8 +31,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vincenzo.copiadati.data.CategoryStat
 import com.vincenzo.copiadati.data.TransferCategory
-import com.vincenzo.copiadati.ui.theme.Accent
+
 import com.vincenzo.copiadati.ui.LocalStrings
 
 // ------------------------------------------------------------------ Text
@@ -142,7 +142,7 @@ fun StatusPill(text: String, color: Color, modifier: Modifier = Modifier) {
 
 // -------------------------------------------------------------- Header
 
-/** Header: back arrow on a tonal background, title, optional subtitle and action. */
+/** Header: flat back arrow, title, optional subtitle and action, hairline below. */
 @Composable
 fun ScreenHeader(
     title: String,
@@ -151,41 +151,42 @@ fun ScreenHeader(
     subtitle: String? = null,
     trailing: @Composable (() -> Unit)? = null,
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        IconButton(
-            onClick = onBack,
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
             modifier = Modifier
-                .size(40.dp)
-                .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape),
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Rounded.ArrowBack,
-                contentDescription = LocalStrings.current.back,
-                modifier = Modifier.size(20.dp),
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            subtitle?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Icon(
+                    Icons.Rounded.ArrowBack,
+                    contentDescription = LocalStrings.current.back,
+                    modifier = Modifier.size(22.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
+            Spacer(Modifier.width(4.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                subtitle?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            trailing?.invoke()
         }
-        trailing?.invoke()
+        Hairline()
     }
 }
 
@@ -225,7 +226,7 @@ fun PrimaryButton(
     }
 }
 
-/** Secondary button: thin outline. */
+/** Secondary button: quiet ghost with the accent as text color. */
 @Composable
 fun SecondaryButton(
     text: String,
@@ -233,13 +234,12 @@ fun SecondaryButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
-    OutlinedButton(
+    TextButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier.height(54.dp),
         shape = RoundedCornerShape(14.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
     ) {
         Text(text, style = MaterialTheme.typography.labelLarge)
     }
@@ -257,7 +257,7 @@ fun TonalIcon(
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
-    shape: RoundedCornerShape = RoundedCornerShape(14.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(12.dp),
 ) {
     Surface(
         shape = shape,
@@ -282,7 +282,7 @@ fun TonalIcon(
 fun AppCard(
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
-    shape: RoundedCornerShape = RoundedCornerShape(20.dp),
+    shape: RoundedCornerShape = RoundedCornerShape(16.dp),
     container: Color = MaterialTheme.colorScheme.surface,
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant,
     content: @Composable ColumnScope.() -> Unit,
@@ -443,7 +443,7 @@ fun CategoryCard(
         onClick = { onToggle(!selected) },
         enabled = hasItems,
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(14.dp),
         color = when {
             dim -> MaterialTheme.colorScheme.surface
             selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
@@ -451,7 +451,11 @@ fun CategoryCard(
         },
         border = BorderStroke(
             if (selected) 1.5.dp else 1.dp,
-            if (selected) Accent else MaterialTheme.colorScheme.outlineVariant,
+            if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
         ),
     ) {
         Row(
@@ -463,19 +467,19 @@ fun CategoryCard(
                 contentDescription = null,
                 container = when {
                     dim -> MaterialTheme.colorScheme.surfaceContainer
-                    selected -> Accent.copy(alpha = 0.14f)
+                    selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
                     else -> MaterialTheme.colorScheme.surfaceContainer
                 },
                 tint = if (dim) {
                     MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
                 } else if (selected) {
-                    Accent
+                    MaterialTheme.colorScheme.primary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },
                 size = 46.dp,
                 iconSize = 22.dp,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(12.dp),
             )
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
@@ -493,7 +497,11 @@ fun CategoryCard(
                     val sizeText = if (stat.sizeBytes > 0) " · ${formatBytes(stat.sizeBytes)}" else ""
                     MonoText(
                         text = "${formatCount(stat.count)}$sizeText",
-                        color = if (selected) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 } else {
                     MonoText(
@@ -513,12 +521,16 @@ fun CategoryCard(
                     modifier = Modifier
                         .size(24.dp)
                         .background(
-                            if (selected) Accent else Color.Transparent,
+                            if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
                             RoundedCornerShape(7.dp),
                         )
                         .border(
                             1.5.dp,
-                            if (selected) Accent else MaterialTheme.colorScheme.outlineVariant,
+                            if (selected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
                             RoundedCornerShape(7.dp),
                         ),
                     contentAlignment = Alignment.Center,

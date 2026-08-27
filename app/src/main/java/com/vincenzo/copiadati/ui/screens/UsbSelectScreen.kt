@@ -34,7 +34,7 @@ import com.vincenzo.copiadati.ui.SkeletonBox
 import com.vincenzo.copiadati.ui.UsbDirection
 import com.vincenzo.copiadati.ui.formatBytes
 import com.vincenzo.copiadati.ui.formatCount
-import com.vincenzo.copiadati.ui.theme.Danger
+
 import com.vincenzo.copiadati.transfer.UsbLinkState
 
 /** Choose the categories to copy over USB (files only: photos, videos, music, documents). */
@@ -63,12 +63,12 @@ fun UsbSelectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.Top,
             ) {
-                MonoText(text = "!", color = Danger, fontWeight = FontWeight.Bold)
+                MonoText(text = "!", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = error,
                     style = MaterialTheme.typography.bodySmall,
-                    color = Danger,
+                    color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.weight(1f),
                 )
             }

@@ -24,6 +24,7 @@ import com.vincenzo.copiadati.data.ReceivedSmsEntity
 import com.vincenzo.copiadati.data.TransferCategory
 import com.vincenzo.copiadati.data.TransferItem
 import com.vincenzo.copiadati.data.TransferSummary
+import com.vincenzo.copiadati.transfer.NetworkDiscoveryManager
 import com.vincenzo.copiadati.transfer.TransferEngine
 import com.vincenzo.copiadati.transfer.TransferException
 import com.vincenzo.copiadati.transfer.TransferIntent
@@ -157,6 +158,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private val engine = TransferEngine(app) { strings }
     private val wifi = WifiDirectManager(app) { strings }
+    private val network = NetworkDiscoveryManager(app)
 
     // Navigazione
     var screen by mutableStateOf<Screen>(Screen.Home)
@@ -188,6 +190,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Pairing code shown by the receiver (QR or digits). */
     var receiveCode by mutableStateOf("")
         private set
+
+    /** Expiry (epoch ms) of the current pairing code; 0 if none was generated. */
+    var receiveCodeExpiresAt by mutableStateOf(0L)
+        private set
+
+    /** True when the current pairing code is blank or past its expiry. */
+    val receiveCodeExpired: Boolean
+        get() = receiveCode.isBlank() || System.currentTimeMillis() >= receiveCodeExpiresAt
 
     private var currentIntent: TransferIntent? = null
     private var connectedInfo: WifiP2pInfo? = null
@@ -264,14 +274,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startReceive() {
         currentIntent = TransferIntent.RECEIVE
-        receiveCode = generatePairingCode()
+        generatePairingCode()
         screen = Screen.ConnectReceive
         startWifi()
     }
 
     /** New pairing code for the ongoing reception. */
     fun regeneratePairingCode() {
-        receiveCode = generatePairingCode()
+        generatePairingCode()
     }
 
     /** Connects to a device after entering/scanning its code. */
@@ -280,15 +290,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         isConnecting = true
         discoveryError = null
         pairingCode = code
-        wifi.connectTo(peer)
+        if (peer.port > 0) {
+            connectNetworkPeer(peer, code)
+        } else {
+            wifi.connectTo(peer)
+        }
     }
 
-    private fun generatePairingCode(): String =
-        String.format(java.util.Locale.ROOT, "%06d", kotlin.random.Random.nextInt(1_000_000))
+    /** Generates a fresh six-digit code and schedules its expiry. */
+    private fun generatePairingCode() {
+        receiveCode = String.format(
+            java.util.Locale.ROOT, "%06d", kotlin.random.Random.nextInt(1_000_000),
+        )
+        receiveCodeExpiresAt = System.currentTimeMillis() + PAIRING_CODE_TTL_MS
+    }
 
     fun refreshDiscovery() {
         discoveryError = null
         wifi.startDiscoveryLoop()
+        network.refresh()
     }
 
     fun openReceived() {
@@ -377,6 +397,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         currentSession?.close()
         currentSession = null
         wifi.stop()
+        network.stop()
         usb.stop()
         usbJob?.cancel()
         usbJob = null
@@ -401,6 +422,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         selectedMedia = emptyList()
         allFilesAccess = false
         dataStats = emptyMap()
+        networkPeers = emptyList()
+        networkNotice = null
         screen = Screen.Home
     }
 
@@ -558,6 +581,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         wifi.stop()
+        network.stop()
         usb.stop()
         engine.cancel()
         currentSession?.close()
@@ -566,18 +590,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     // -------------------------------------------------------------- Internals
 
+    private var lastP2pPeers: List<PeerDevice> = emptyList()
+    private var networkPeers: List<PeerDevice> = emptyList()
+
+    /** Informational note shown when the app falls back to the Wi-Fi network. */
+    var networkNotice by mutableStateOf<String?>(null)
+        private set
+
     private fun startWifi() {
         discoveryError = null
+        networkNotice = null
         isConnecting = false
         peers = emptyList()
+        lastP2pPeers = emptyList()
+        networkPeers = emptyList()
+
+        // Wi-Fi Direct discovery (works without any shared network).
         wifi.start(object : WifiDirectManager.Listener {
             override fun onPeersChanged(peers: List<PeerDevice>) {
-                this@AppViewModel.peers = peers
-                discoveryError = if (peers.isEmpty() && !isConnecting) {
-                    strings.noDevicesFound
-                } else {
-                    null
-                }
+                lastP2pPeers = peers
+                updatePeers()
             }
 
             override fun onConnectionInfo(info: WifiP2pInfo) {
@@ -594,7 +626,128 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 discoveryError = message
                 isConnecting = false
             }
+
+            override fun onWifiDirectUnavailable() {
+                // Not fatal: the Wi-Fi network fallback takes over.
+                networkNotice = strings.networkFallbackNote
+                updatePeers()
+            }
+
+            override fun onWifiDirectUnsupported() {
+                networkNotice = strings.networkFallbackNote
+                updatePeers()
+            }
         })
+
+        // Fallback over the same Wi-Fi network: the receiver advertises its
+        // service (mDNS), the sender discovers peers and can connect via TCP.
+        val isReceive = currentIntent == TransferIntent.RECEIVE
+        network.start(
+            advertise = isReceive,
+            deviceName = myDeviceName.ifBlank { android.os.Build.MODEL },
+            listener = object : NetworkDiscoveryManager.Listener {
+                override fun onPeersChanged(peers: List<PeerDevice>) {
+                    networkPeers = peers.filter { it.name != myDeviceName }
+                    updatePeers()
+                }
+            },
+        )
+        if (isReceive) {
+            startNetworkReceive()
+        }
+    }
+
+    /** Merges Wi-Fi Direct peers (preferred) with same-network peers, de-duplicated by name. */
+    private fun updatePeers() {
+        val merged = buildList {
+            addAll(lastP2pPeers)
+            val known = lastP2pPeers.map { it.name }.toSet()
+            networkPeers.forEach { peer ->
+                if (peer.name !in known) add(peer)
+            }
+        }
+        peers = merged
+        discoveryError = if (merged.isEmpty() && !isConnecting) {
+            strings.noDevicesFound
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Receiver side of the Wi-Fi network fallback: accept one connection on the
+     * advertised port, run the handshake (regenerating an expired code) and wait
+     * for the data, exactly like the Wi-Fi Direct path.
+     */
+    private fun startNetworkReceive() {
+        viewModelScope.launch {
+            try {
+                val session = engine.listen(
+                    myName = myDeviceName,
+                    myIntent = TransferIntent.RECEIVE,
+                    pairingCodeProvider = {
+                        if (receiveCodeExpired) generatePairingCode()
+                        receiveCode
+                    },
+                )
+                if (currentIntent !== TransferIntent.RECEIVE) {
+                    session.close()
+                    return@launch
+                }
+                currentSession = session
+                peerName = session.peerName
+                screen = Screen.Transfer
+                startReceiving(session)
+            } catch (e: TransferProtocol.TransferCancelledException) {
+                if (screen == Screen.ConnectReceive) discoveryError = strings.transferCancelledMessage
+            } catch (e: TransferException) {
+                if (screen == Screen.ConnectReceive) {
+                    discoveryError = e.message ?: strings.connectionFailed
+                }
+            } catch (e: Exception) {
+                if (screen == Screen.ConnectReceive) {
+                    discoveryError = strings.connectionFailedDetail(e.message ?: "error")
+                }
+            }
+        }
+    }
+
+    /**
+     * Sender side of the Wi-Fi network fallback: connect to the advertised
+     * host/port and continue like the Wi-Fi Direct path (pick content, send).
+     */
+    private fun connectNetworkPeer(peer: PeerDevice, code: String) {
+        viewModelScope.launch {
+            try {
+                val session = engine.connectToHost(
+                    host = peer.address,
+                    port = peer.port,
+                    myName = myDeviceName,
+                    myIntent = TransferIntent.SEND,
+                    pairingCode = code,
+                )
+                if (currentIntent !== TransferIntent.SEND) {
+                    session.close()
+                    return@launch
+                }
+                currentSession = session
+                peerName = session.peerName
+                screen = Screen.SelectContent
+                loadBrowseData()
+            } catch (e: TransferProtocol.TransferCancelledException) {
+                if (screen == Screen.ConnectSend) discoveryError = strings.transferCancelledMessage
+            } catch (e: TransferException) {
+                if (screen == Screen.ConnectSend) {
+                    discoveryError = e.message ?: strings.connectionFailed
+                }
+            } catch (e: Exception) {
+                if (screen == Screen.ConnectSend) {
+                    discoveryError = strings.connectionFailedDetail(e.message ?: "error")
+                }
+            } finally {
+                isConnecting = false
+            }
+        }
     }
 
     private fun onGroupFormed() {
@@ -605,6 +758,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             // close it and give up without touching the current navigation.
             if (currentIntent !== intent) return@launch
             try {
+                // The pairing code expires after a few minutes: if it has already
+                // expired, generate a fresh one so a stale code can never complete
+                // the handshake (the peer's old code will simply be rejected).
+                if (intent == TransferIntent.RECEIVE && receiveCodeExpired) {
+                    generatePairingCode()
+                }
                 // The sender uses the code entered/scanned, the receiver its own
                 // code shown on screen: the handshake compares them.
                 val myCode = when (intent) {
@@ -1001,5 +1160,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val PREFS_NAME = "copia_dati_settings"
         private const val PREFS_LANGUAGE = "language"
+
+        /** Pairing codes are only valid for this long, then they expire. */
+        private const val PAIRING_CODE_TTL_MS = 5 * 60_000L
     }
 }

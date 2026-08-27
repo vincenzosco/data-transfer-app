@@ -94,7 +94,10 @@ class Strings(val language: Language) {
 
     // ----------------------------------------------------------- Connect
 
-    val wifiDirectSubtitle = t("Collegamento Wi-Fi Direct", "Wi-Fi Direct connection")
+    val directLinkSubtitle = t(
+        "Wi-Fi Direct o rete Wi-Fi",
+        "Wi-Fi Direct or Wi-Fi network",
+    )
     val sendIntro = t(
         "Cerca i dispositivi vicini. Sull'altro telefono apri l'app e scegli \u201cRicevi\u201d: " +
             "ti mostrerà un codice da inserire o scansionare qui.",
@@ -104,8 +107,10 @@ class Strings(val language: Language) {
     val searchAgain = t("Cerca di nuovo", "Search again")
     val zeroDevices = t("0 dispositivi trovati", "0 devices found")
     val zeroDevicesHint = t(
-        "Verifica che l'altro telefono sia aperto su \u201cRicevi\u201d e che Wi-Fi e posizione siano attivi.",
-        "Make sure the other phone is open on \u201cReceive\u201d and that Wi-Fi and location are on.",
+        "Verifica che l'altro telefono sia aperto su \u201cRicevi\u201d e che Wi-Fi e posizione siano attivi. " +
+            "Se Wi-Fi Direct non \u00e8 disponibile, collega entrambi i telefoni alla stessa rete Wi-Fi.",
+        "Make sure the other phone is open on \u201cReceive\u201d and that Wi-Fi and location are on. " +
+            "If Wi-Fi Direct is unavailable, connect both phones to the same Wi-Fi network.",
     )
     fun devicesFound(n: Int) = t("Dispositivi trovati: $n", "Devices found: $n")
     val inRange = t("in range", "in range")
@@ -131,6 +136,17 @@ class Strings(val language: Language) {
         "Permesso fotocamera negato: inserisci il codice a mano.",
         "Camera permission denied: enter the code manually.",
     )
+    val networkPeerLabel = t("rete Wi-Fi", "Wi-Fi network")
+    val networkFallbackNote = t(
+        "Wi-Fi Direct non disponibile. Cerco i dispositivi sulla rete Wi-Fi.",
+        "Wi-Fi Direct unavailable. Looking for devices on the Wi-Fi network.",
+    )
+    val receiveNetworkHint = t(
+        "Se Wi-Fi Direct non \u00e8 disponibile, assicurati che entrambi i telefoni siano connessi " +
+            "alla stessa rete Wi-Fi: il dispositivo verr\u00e0 rilevato automaticamente.",
+        "If Wi-Fi Direct is unavailable, make sure both phones are on the same Wi-Fi network: " +
+            "the device will be detected automatically.",
+    )
     val listening = t("IN ASCOLTO", "LISTENING")
     val readyToReceive = t("Pronto a ricevere", "Ready to receive")
     val pairingCode = t("Codice di abbinamento", "Pairing code")
@@ -147,6 +163,12 @@ class Strings(val language: Language) {
         "Show this code: the sender enters it manually or scans it with the camera.",
     )
     val qrDescription = t("QR code del codice di abbinamento", "QR code of the pairing code")
+    fun codeExpiresIn(time: String) = t("Scade tra $time", "Expires in $time")
+    val codeExpired = t("Codice scaduto", "Code expired")
+    val codeExpiredHint = t(
+        "Il codice è scaduto. Generane uno nuovo per ricevere il trasferimento.",
+        "The code has expired. Generate a new one to receive the transfer.",
+    )
 
     // ------------------------------------------------------------ Select
 

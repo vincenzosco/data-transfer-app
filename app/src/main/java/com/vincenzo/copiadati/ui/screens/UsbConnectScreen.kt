@@ -45,7 +45,7 @@ import com.vincenzo.copiadati.ui.SecondaryButton
 import com.vincenzo.copiadati.ui.SectionLabel
 import com.vincenzo.copiadati.ui.TonalIcon
 import com.vincenzo.copiadati.ui.UsbDirection
-import com.vincenzo.copiadati.ui.theme.Accent
+
 
 @Composable
 fun UsbConnectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
@@ -98,7 +98,7 @@ fun UsbConnectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                PulseDot(Accent, modifier = Modifier.size(8.dp))
+                                PulseDot(MaterialTheme.colorScheme.primary, modifier = Modifier.size(8.dp))
                                 Spacer(Modifier.width(10.dp))
                                 SectionLabel(t.phoneConnected)
                             }
@@ -134,7 +134,7 @@ fun UsbConnectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                PulseDot(Accent, modifier = Modifier.size(8.dp))
+                                PulseDot(MaterialTheme.colorScheme.primary, modifier = Modifier.size(8.dp))
                                 Spacer(Modifier.width(10.dp))
                                 SectionLabel(t.phoneConnected)
                             }
@@ -149,7 +149,7 @@ fun UsbConnectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                             MonoText(
                                 text = t.mtpActive,
                                 fontSize = 11.sp,
-                                color = Accent,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                         }
                     }
@@ -213,8 +213,12 @@ private fun UsbDirectionCard(
     onClick: () -> Unit,
 ) {
     val container = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val contentColor = if (primary) androidx.compose.ui.graphics.Color.White else MaterialTheme.colorScheme.onSurface
-    val subColor = if (primary) androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val contentColor = if (primary) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val subColor = if (primary) {
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
 
     Surface(
         onClick = onClick,
@@ -231,7 +235,7 @@ private fun UsbDirectionCard(
                 icon = icon,
                 contentDescription = null,
                 container = if (primary) {
-                    androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+                    MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)
                 } else {
                     MaterialTheme.colorScheme.surfaceContainer
                 },

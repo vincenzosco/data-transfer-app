@@ -49,9 +49,7 @@ import com.vincenzo.copiadati.ui.SectionLabel
 import com.vincenzo.copiadati.ui.TransferUiState
 import com.vincenzo.copiadati.ui.formatBytes
 import com.vincenzo.copiadati.ui.formatSpeed
-import com.vincenzo.copiadati.ui.theme.Accent
-import com.vincenzo.copiadati.ui.theme.Danger
-import com.vincenzo.copiadati.ui.theme.Ok
+
 
 @Composable
 fun TransferScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
@@ -123,12 +121,12 @@ private fun ConnectingView(vm: AppViewModel) {
     ) {
         Spacer(Modifier.height(72.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PulseDot(Accent, modifier = Modifier.size(9.dp))
+            PulseDot(MaterialTheme.colorScheme.primary, modifier = Modifier.size(9.dp))
             Spacer(Modifier.width(10.dp))
             MonoText(
                 text = if (vm.isSending) t.preparing else t.waiting,
                 fontSize = 12.sp,
-                color = Accent,
+                color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -199,7 +197,7 @@ private fun ProgressView(state: TransferUiState.Running, onCancel: () -> Unit) {
             LinearProgressIndicator(
                 progress = { animatedFraction },
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)),
-                color = Accent,
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceContainer,
             )
             Spacer(Modifier.height(12.dp))
@@ -211,7 +209,7 @@ private fun ProgressView(state: TransferUiState.Running, onCancel: () -> Unit) {
         } else {
             LinearProgressIndicator(
                 modifier = Modifier.fillMaxWidth().height(4.dp),
-                color = Accent,
+                color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
             )
         }
@@ -232,7 +230,7 @@ private fun ProgressView(state: TransferUiState.Running, onCancel: () -> Unit) {
             MonoText(
                 text = formatSpeed(state.speedBps),
                 fontSize = 12.sp,
-                color = Accent,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
 
@@ -262,7 +260,7 @@ private fun DoneView(vm: AppViewModel, summary: com.vincenzo.copiadati.data.Tran
         MonoText(
             text = "\u2713",
             fontSize = 44.sp,
-            color = Ok,
+            color = MaterialTheme.colorScheme.tertiary,
             fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(16.dp))
@@ -297,7 +295,7 @@ private fun DoneView(vm: AppViewModel, summary: com.vincenzo.copiadati.data.Tran
                             text = line,
                             fontSize = 12.sp,
                             color = if (line.startsWith("!")) {
-                                Danger
+                                MaterialTheme.colorScheme.error
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
@@ -380,13 +378,13 @@ private fun FailedView(vm: AppViewModel, message: String) {
                 Icons.Rounded.Close,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = Danger,
+                tint = MaterialTheme.colorScheme.error,
             )
             Spacer(Modifier.width(8.dp))
             MonoText(
                 text = t.error,
                 fontSize = 12.sp,
-                color = Danger,
+                color = MaterialTheme.colorScheme.error,
                 fontWeight = FontWeight.Bold,
             )
         }

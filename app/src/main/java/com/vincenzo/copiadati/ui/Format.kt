@@ -43,6 +43,12 @@ fun formatDate(seconds: Long): String =
     if (seconds <= 0) "—"
     else SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(seconds * 1000))
 
+/** mm:ss countdown for the pairing code expiry. */
+fun formatCountdown(seconds: Long): String {
+    val s = seconds.coerceAtLeast(0)
+    return "${s / 60}:${(s % 60).toString().padStart(2, '0')}"
+}
+
 fun formatDuration(seconds: Long): String {
     if (seconds < 60) return "$seconds s"
     val minutes = seconds / 60

@@ -11,8 +11,8 @@ import androidx.compose.ui.unit.sp
 import com.vincenzo.copiadati.R
 
 /**
- * Sora (Google Fonts, SIL OFL) per titoli e testi di impatto: geometrico,
- * professionale, con una personalità tecnica. I dati restano in monospace.
+ * Sora (Google Fonts, SIL OFL) for every role: geometric, precise, with a
+ * technical personality that suits a transfer tool. Data stays monospace.
  */
 @OptIn(ExperimentalTextApi::class)
 val Sora = FontFamily(
@@ -67,20 +67,19 @@ val Typography = Typography(
         letterSpacing = (-0.05).sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Sora,
         fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Sora,
         fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = Sora,
         fontWeight = FontWeight.Normal,
         fontSize = 13.sp,
         lineHeight = 18.sp,

@@ -80,8 +80,7 @@ import com.vincenzo.copiadati.ui.formatCount
 import com.vincenzo.copiadati.ui.formatDate
 import com.vincenzo.copiadati.ui.scopeIcon
 import com.vincenzo.copiadati.ui.sortLabel
-import com.vincenzo.copiadati.ui.theme.Accent
-import com.vincenzo.copiadati.ui.theme.Danger
+
 import kotlinx.coroutines.launch
 
 @Composable
@@ -148,12 +147,12 @@ fun SelectContentScreen(
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    MonoText(text = "!", color = Danger, fontWeight = FontWeight.Bold)
+                    MonoText(text = "!", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = error,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Danger,
+                        color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -194,8 +193,8 @@ private fun DrawerContent(
             TonalIcon(
                 icon = Icons.Rounded.PhotoLibrary,
                 contentDescription = null,
-                container = Accent.copy(alpha = 0.14f),
-                tint = Accent,
+                container = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f),
+                tint = MaterialTheme.colorScheme.primary,
                 size = 44.dp,
                 iconSize = 22.dp,
                 shape = RoundedCornerShape(14.dp),
@@ -306,7 +305,11 @@ private fun DrawerEntry(
                 imageVector = scopeIcon(scope),
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = if (selected) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -321,7 +324,11 @@ private fun DrawerEntry(
                     MonoText(
                         text = "${formatCount(stat.count)} · ${formatBytes(stat.sizeBytes)}",
                         fontSize = 11.sp,
-                        color = if (selected) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (selected) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                     )
                 }
             }
@@ -330,7 +337,7 @@ private fun DrawerEntry(
                 Box(
                     modifier = Modifier
                         .size(width = 3.dp, height = 22.dp)
-                        .background(Accent, RoundedCornerShape(2.dp)),
+                        .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(2.dp)),
                 )
             }
         }
@@ -400,7 +407,11 @@ private fun MediaScope(
                                 text = {
                                     Text(
                                         text = t.sortLabel(order),
-                                        color = if (order == vm.sortOrder) Accent else MaterialTheme.colorScheme.onSurface,
+                                        color = if (order == vm.sortOrder) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
                                     )
                                 },
                                 onClick = {
@@ -413,7 +424,7 @@ private fun MediaScope(
                                             Icons.Rounded.Check,
                                             contentDescription = null,
                                             modifier = Modifier.size(16.dp),
-                                            tint = Accent,
+                                            tint = MaterialTheme.colorScheme.primary,
                                         )
                                     }
                                 } else {
@@ -428,7 +439,7 @@ private fun MediaScope(
                     Text(
                         text = if (allSelected) t.deselectAll else t.selectAll,
                         style = MaterialTheme.typography.labelMedium,
-                        color = Accent,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -517,7 +528,11 @@ private fun MediaItemRow(
         },
         border = BorderStroke(
             1.dp,
-            if (checked) Accent.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outlineVariant,
+            if (checked) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
         ),
     ) {
         Row(
@@ -530,8 +545,16 @@ private fun MediaItemRow(
                 TonalIcon(
                     icon = info.icon,
                     contentDescription = null,
-                    container = if (checked) Accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainer,
-                    tint = if (checked) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    container = if (checked) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
+                    tint = if (checked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
                     size = 44.dp,
                     iconSize = 20.dp,
                     shape = RoundedCornerShape(12.dp),
@@ -550,17 +573,28 @@ private fun MediaItemRow(
                 MonoText(
                     text = "${formatBytes(item.sizeBytes)} · ${formatDate(item.dateAdded)}",
                     fontSize = 11.sp,
-                    color = if (checked) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (checked) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
             Spacer(Modifier.width(12.dp))
             Box(
                 modifier = Modifier
                     .size(24.dp)
-                    .background(if (checked) Accent else Color.Transparent, RoundedCornerShape(7.dp))
+                    .background(
+                        if (checked) MaterialTheme.colorScheme.primary else Color.Transparent,
+                        RoundedCornerShape(7.dp),
+                    )
                     .border(
                         1.5.dp,
-                        if (checked) Accent else MaterialTheme.colorScheme.outlineVariant,
+                        if (checked) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
                         RoundedCornerShape(7.dp),
                     ),
                 contentAlignment = Alignment.Center,
@@ -631,7 +665,11 @@ private fun MediaThumb(
             .size(44.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(
-                if (checked) Accent.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceContainer,
+                if (checked) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainer
+                },
             ),
         contentAlignment = Alignment.Center,
     ) {
@@ -648,7 +686,11 @@ private fun MediaThumb(
                 info.icon,
                 contentDescription = null,
                 modifier = Modifier.size(20.dp),
-                tint = if (checked) Accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = if (checked) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
             )
         }
     }

@@ -2,8 +2,10 @@ package com.vincenzo.copiadati.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,7 +23,6 @@ import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Cable
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Upload
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -42,11 +42,11 @@ import com.vincenzo.copiadati.ui.Hairline
 import com.vincenzo.copiadati.ui.Language
 import com.vincenzo.copiadati.ui.LocalStrings
 import com.vincenzo.copiadati.ui.MonoText
+import com.vincenzo.copiadati.ui.PulseDot
 import com.vincenzo.copiadati.ui.SectionLabel
 import com.vincenzo.copiadati.ui.StatusPill
 import com.vincenzo.copiadati.ui.TonalIcon
-import com.vincenzo.copiadati.ui.theme.Accent
-import com.vincenzo.copiadati.ui.theme.Ok
+
 
 @Composable
 fun HomeScreen(
@@ -63,7 +63,7 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
 
         // --------------------------------------------------- Top label
         Row(
@@ -72,62 +72,39 @@ fun HomeScreen(
         ) {
             SectionLabel(t.homeTag)
             Spacer(Modifier.weight(1f))
-            StatusPill(text = t.ready, color = Ok)
+            StatusPill(text = t.ready, color = MaterialTheme.colorScheme.tertiary)
         }
         Spacer(Modifier.height(12.dp))
 
-        // --------------------------------------------------- Hero card
+        // --------------------------------------------------- Direct-link hero
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            color = Color.Transparent,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
-            Column(
-                modifier = Modifier
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                Color(0xFF4F46E5),
-                                Color(0xFF312E81),
-                            ),
-                        ),
-                    )
-                    .padding(22.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = Color.White.copy(alpha = 0.16f),
-                        modifier = Modifier.size(46.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.SwapHoriz,
-                            contentDescription = null,
-                            modifier = Modifier.padding(11.dp),
-                            tint = Color.White,
-                        )
-                    }
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            text = t.appName,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = Color.White,
-                        )
-                        Text(
-                            text = t.transfersBetween,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Color.White.copy(alpha = 0.8f),
-                        )
-                    }
-                }
-                Spacer(Modifier.height(18.dp))
+            Column(modifier = Modifier.padding(20.dp)) {
+                MonoText(
+                    text = t.appName.uppercase(),
+                    fontSize = 11.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = t.transfersBetween,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.height(6.dp))
                 Text(
                     text = t.heroDescription,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(20.dp))
+                LinkDiagram()
+                Spacer(Modifier.height(20.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     HeroTag("Wi-Fi Direct")
                     HeroTag("USB · MTP")
@@ -136,27 +113,29 @@ fun HomeScreen(
         }
         Spacer(Modifier.height(16.dp))
 
-        // --------------------------------------------------- Actions
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ActionCard(
+        // --------------------------------------------------- Modes
+        Column {
+            ModeRow(
                 title = t.sendData,
                 subtitle = t.sendDataSubtitle,
                 icon = Icons.Rounded.Upload,
-                primary = true,
+                highlighted = true,
                 onClick = { vm.startSend() },
             )
-            ActionCard(
+            Hairline()
+            ModeRow(
                 title = t.receiveData,
                 subtitle = t.receiveDataSubtitle,
                 icon = Icons.Rounded.Download,
-                primary = false,
+                highlighted = false,
                 onClick = { vm.startReceive() },
             )
-            ActionCard(
+            Hairline()
+            ModeRow(
                 title = t.usbCable,
                 subtitle = t.usbCableSubtitle,
                 icon = Icons.Rounded.Cable,
-                primary = false,
+                highlighted = false,
                 onClick = { vm.openUsbMode() },
             )
         }
@@ -264,17 +243,117 @@ fun HomeScreen(
     }
 }
 
+/** Two phones joined by a tether with a signal dot: the direct link, drawn in code. */
+@Composable
+private fun LinkDiagram() {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+            PhoneGlyph()
+        }
+        Box(
+            modifier = Modifier.weight(1.6f),
+            contentAlignment = Alignment.Center,
+        ) {
+            Hairline()
+            PulseDot(MaterialTheme.colorScheme.primary, modifier = Modifier.size(10.dp))
+        }
+        Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+            PhoneGlyph()
+        }
+    }
+}
+
+/** Minimal phone glyph: an outline with a teal screen bar. */
+@Composable
+private fun PhoneGlyph() {
+    Box(
+        modifier = Modifier
+            .width(28.dp)
+            .height(48.dp)
+            .border(1.5.dp, MaterialTheme.colorScheme.onSurface, RoundedCornerShape(10.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth(0.6f)
+                .height(26.dp)
+                .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(4.dp)),
+        )
+    }
+}
+
 @Composable
 private fun HeroTag(text: String) {
     Surface(
         shape = RoundedCornerShape(50),
-        color = Color.White.copy(alpha = 0.14f),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+        )
+    }
+}
+
+/** One transfer mode as a quiet list row. */
+@Composable
+private fun ModeRow(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    highlighted: Boolean,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        TonalIcon(
+            icon = icon,
+            contentDescription = null,
+            container = if (highlighted) {
+                MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+            tint = if (highlighted) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            size = 44.dp,
+            iconSize = 21.dp,
+            shape = RoundedCornerShape(12.dp),
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Spacer(Modifier.width(8.dp))
+        Icon(
+            Icons.Rounded.ArrowForward,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -288,7 +367,11 @@ private fun LanguagePill(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(50),
-        color = if (selected) Accent else MaterialTheme.colorScheme.surfaceContainer,
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainer
+        },
     ) {
         MonoText(
             text = text,
@@ -301,62 +384,5 @@ private fun LanguagePill(
             },
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
         )
-    }
-}
-
-@Composable
-private fun ActionCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    primary: Boolean,
-    onClick: () -> Unit,
-) {
-    val container = if (primary) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
-    val contentColor = if (primary) Color.White else MaterialTheme.colorScheme.onSurface
-    val subColor = if (primary) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant
-    val iconContainer = if (primary) Color.White.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainer
-
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        color = container,
-        border = if (primary) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TonalIcon(
-                icon = icon,
-                contentDescription = null,
-                container = iconContainer,
-                tint = contentColor,
-                size = 46.dp,
-                iconSize = 23.dp,
-                shape = RoundedCornerShape(14.dp),
-            )
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = contentColor,
-                )
-                Spacer(Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = subColor,
-                )
-            }
-            Icon(
-                Icons.Rounded.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = contentColor.copy(alpha = 0.7f),
-            )
-        }
     }
 }

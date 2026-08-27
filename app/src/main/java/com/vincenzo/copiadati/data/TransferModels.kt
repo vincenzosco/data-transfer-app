@@ -28,11 +28,16 @@ class TransferItem(
     val openStream: () -> InputStream,
 )
 
-/** Device found via Wi-Fi Direct. */
+/**
+ * A peer found on the network. [address] is the Wi-Fi Direct MAC for P2P peers
+ * or the host IP for peers found on the same Wi-Fi network; [port] is the TCP
+ * port for network peers (0 for Wi-Fi Direct, whose port is fixed).
+ */
 data class PeerDevice(
     val name: String,
     val address: String,
     val isConnected: Boolean = false,
+    val port: Int = 0,
 )
 
 /** Statistics of a category for the selection screen. */

@@ -37,6 +37,9 @@ import java.util.concurrent.atomic.AtomicBoolean
 object TransferProtocol {
 
     const val PORT = 42108
+
+    /** Port used by the Wi-Fi network fallback (mDNS), kept separate from the Wi-Fi Direct port. */
+    const val NETWORK_PORT = 42109
     private const val BUF_SIZE = 256 * 1024
 
     /** Progress of a single item. */
