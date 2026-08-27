@@ -12,9 +12,9 @@
 
 ## Screenshots
 
-| Home | Pairing (receiver) | Gallery browse | Received log |
-|:---:|:---:|:---:|:---:|
-| ![Home](screenshots/home.png) | ![Pairing](screenshots/receive.png) | ![Gallery](screenshots/gallery.png) | ![Received log](screenshots/received.png) |
+| Home | Pairing (receiver) | Gallery browse | Transfer in progress | Received log |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Home](screenshots/home.png) | ![Pairing](screenshots/receive.png) | ![Gallery](screenshots/gallery.png) | ![Transfer](screenshots/transfer.png) | ![Received log](screenshots/received.png) |
 
 ---
 

@@ -12,9 +12,9 @@
 
 ## Schermate
 
-| Home | Abbinamento (ricevente) | Esplora galleria | Registro ricevuto |
-|:---:|:---:|:---:|:---:|
-| ![Home](screenshots/home.png) | ![Abbinamento](screenshots/receive.png) | ![Galleria](screenshots/gallery.png) | ![Registro ricevuto](screenshots/received.png) |
+| Home | Abbinamento (ricevente) | Esplora galleria | Trasferimento in corso | Registro ricevuto |
+|:---:|:---:|:---:|:---:|:---:|
+| ![Home](screenshots/home.png) | ![Abbinamento](screenshots/receive.png) | ![Galleria](screenshots/gallery.png) | ![Trasferimento](screenshots/transfer.png) | ![Registro ricevuto](screenshots/received.png) |
 
 ---
 
