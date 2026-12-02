@@ -1,63 +1,167 @@
-# Copia Dati
+<h1 align="center">Copia Dati</h1>
 
-[![GitHub stars](https://img.shields.io/github/stars/vincenzosco/data-transfer-app?style=flat-square&label=stars&color=0E7A68)](https://github.com/vincenzosco/data-transfer-app/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/vincenzosco/data-transfer-app?style=flat-square&label=forks&color=0E7A68)](https://github.com/vincenzosco/data-transfer-app/forks)
-[![Android](https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square)](https://developer.android.com/about/versions/11)
+<p align="center">
+  <strong>Move photos, videos, music, documents, contacts, SMS and the call log to a new Android phone.</strong><br>
+  The two phones connect to each other directly: Wi-Fi Direct, the Wi-Fi network you already have, or a USB cable.
+</p>
 
-**Italiano** | [**English**](#)
+<p align="center">
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#use-it">Use it</a> ·
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="README.it.md">Italiano</a>
+</p>
 
-**Direct, offline transfer of photos, videos, music, documents, contacts, SMS and call logs between two Android phones.**
+<p align="center">
+  <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square" alt="Android 11 and newer"></a>
+  <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-0E7A68?style=flat-square" alt="Connects over Wi-Fi Direct, the shared Wi-Fi network or a USB cable">
+  <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-0E7A68?style=flat-square" alt="Interface in Italian and English">
+</p>
 
----
+<p align="center">
+  <img src="screenshots/transfer.png" width="600" alt="The transfer screen while a batch of files is being copied, with the current file and the overall progress">
+  <br>
+  <sub>A transfer in progress. Both phones stay on this screen until the last file is done.</sub>
+</p>
+
+Copia Dati runs on Android 11 and newer and moves your content from the old phone to the new one in one sitting. There is no account, no cloud and no server: the phones find each other and the data goes straight from one to the other. The interface is in Italian and English.
 
 ## Screenshots
 
 | Home | Pairing (receiver) | Gallery browse | Transfer in progress | Received log |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Home](screenshots/home.png) | ![Pairing](screenshots/receive.png) | ![Gallery](screenshots/gallery.png) | ![Transfer](screenshots/transfer.png) | ![Received log](screenshots/received.png) |
+| ![Home screen with the three main actions](screenshots/home.png) | ![Receive screen with a six-digit pairing code and its QR code](screenshots/receive.png) | ![Gallery browser with albums and item counts](screenshots/gallery.png) | ![Transfer screen with the current file and progress](screenshots/transfer.png) | ![Received log listing imported SMS](screenshots/received.png) |
 
-Dark mode:
+<details>
+<summary><strong>Dark mode</strong> The same screens with the dark theme.</summary>
+<br>
 
 | Home | Pairing (receiver) | Gallery browse | Transfer in progress | Received log |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Home dark](screenshots/home-dark.png) | ![Pairing dark](screenshots/receive-dark.png) | ![Gallery dark](screenshots/gallery-dark.png) | ![Transfer dark](screenshots/transfer-dark.png) | ![Received log dark](screenshots/received-dark.png) |
+| ![Home screen in dark mode](screenshots/home-dark.png) | ![Receive screen in dark mode](screenshots/receive-dark.png) | ![Gallery browser in dark mode](screenshots/gallery-dark.png) | ![Transfer screen in dark mode](screenshots/transfer-dark.png) | ![Received log in dark mode](screenshots/received-dark.png) |
 
----
+</details>
 
-## Features
+## How it helps
 
-- **Peer-to-peer over Wi-Fi Direct** — the two phones talk directly over TCP, with no internet, no cloud, no server and no account. When Wi-Fi Direct is unavailable, the app falls back to **automatic discovery over the shared Wi-Fi network** (mDNS): both phones find each other as long as they are connected to the same router.
-- **Secure pairing** — the receiver shows a six-digit code and a QR code that **expire after five minutes**; the sender types the code in or scans it, and the handshake validates it on both sides, so a stale code is always rejected.
-- **Full gallery coverage** — every photo and video on all volumes: internal storage, SD card, and every album, browsed from a navigation drawer with live counts and sizes.
-- **Per-file selection** — real thumbnails, sort by date or size, and a running summary that groups the selection by destination folder.
-- **Documents included** — PDF, Word, Excel, PowerPoint, text and more, read from every volume and saved into `Documents/CopiaDati`.
-- **Contacts, SMS and call log** — exported as structured data and imported on the new phone; received SMS and calls are kept in an in-app log.
-- **USB cable mode** — when Wi-Fi is not available, connect the two phones with a cable (MTP) and copy photos, videos, music and documents in either direction.
-- **Bilingual UI** — Italian and English, switchable from the home screen.
+- **Good for:** moving to a new Android phone: photos, videos, music, documents, contacts, SMS and the call log, in one go, without internet.
+- **Not for:** iPhones or computers (both phones must run Android), and not for putting SMS and calls back into the system apps. Android doesn't allow writing them there, so they land in the app's Received log instead. Contacts do go into your contact list. The USB cable copies files only.
 
----
+A few things that matter when you are moving gigabytes of stuff:
 
-## How it works
+- The receiver shows a six-digit code and a QR code that expire after five minutes. The handshake checks the code on both sides, so an old code is always rejected.
+- When Wi-Fi Direct is not available, the app looks for the other phone on the shared Wi-Fi network (mDNS) and connects there. Same app, no setting to change.
+- Selection is per file: real thumbnails, sort by date or size, live counts and sizes for every album, and a summary grouped by destination folder.
+- Documents are read from every volume (internal storage, SD card) and saved into `Documents/CopiaDati`.
+- Photos and videos are picked from every album on every volume, internal storage and SD card included.
 
-1. Open the app on both phones and choose a role: **Send data** or **Receive data**.
-2. The receiver shows a six-digit code and its QR code; both expire after five minutes and can be regenerated at any time.
-3. The sender finds the device, enters the code (or scans the QR), and the devices pair over Wi-Fi Direct.
-4. The sender picks content from the gallery, albums, SD card, music, documents or data categories, then starts the transfer.
-5. Files stream over a direct TCP connection; the receiver saves them into the MediaStore (`Pictures/CopiaDati`, `Movies/CopiaDati`, `Music/CopiaDati`, `Documents/CopiaDati`). Contacts, SMS and call logs are imported as data.
+## Install
 
-For the cable path: plug the phones together (OTG adapter if needed), choose **USB cable** on the host phone, pick a direction, and copy.
+There is no published APK yet, so you build it yourself. It takes a few minutes and you only do it once per phone (the same APK works for both).
 
----
+**Android Studio** (easiest): open the project, plug in a phone with USB debugging, press *Run*. Repeat for the second phone.
 
-## Requirements
+**Command line**: this needs JDK 21 and a phone connected with USB debugging on.
 
-- **Android 11 or newer (API 30+)** on both phones.
-- **Wi-Fi** (and location services) for Wi-Fi Direct discovery.
-- A **USB-OTG-capable phone** is the host for cable transfers.
+```
+./gradlew assembleDebug
+adb install app/build/outputs/apk/debug/app-debug.apk
+```
 
----
+You should see the app open on the phone with three actions on the home screen: *Send data*, *Receive data*, *Connect via USB cable*.
 
-## Permissions
+<details>
+<summary><strong>Want to run the tests first?</strong> They need no device.</summary>
+<br>
+
+```
+./gradlew testDebugUnitTest
+```
+
+The tests speak the transfer protocol over loopback TCP sockets: many files must arrive byte-for-byte identical, a cancelled transfer must abort on both sides, an unknown file size must be rejected, and the handshake must accept the right pairing code and reject a wrong one.
+
+</details>
+
+## Use it
+
+1. Install the app on both phones and allow what it asks for (Wi-Fi and location to find the other phone, media for the gallery, contacts and messages for the data categories).
+2. On the receiving phone tap *Receive data*. It shows a six-digit code and a QR code. Both expire after five minutes; tap *New code* whenever you want fresh ones.
+3. On the sending phone tap *Send data*, tap the other device in the list, then type the code or scan the QR with the camera.
+4. Pick what to move: photos and videos (all of them, or by album, or from the SD card), music, documents, or the data categories (contacts, SMS, calls). Then tap *Send*.
+5. Leave both phones on the transfer screen until it says the transfer is complete. Received files are saved as they arrive.
+
+Where things end up on the new phone:
+
+```
+Pictures/CopiaDati    photos
+Movies/CopiaDati      videos
+Music/CopiaDati       music
+Documents/CopiaDati   documents
+```
+
+Contacts are imported straight into the contact list. SMS and calls land in the *Received log* inside the app.
+
+Tips:
+
+- Both phones on the same Wi-Fi network? Discovery works there too, even where Wi-Fi Direct doesn't.
+- Sorting by largest first is the fastest way to check that your big videos made it across.
+- For the cable route, plug the phones together (an OTG adapter if needed), pick *Connect via USB cable* on the phone with the host port, choose a direction, and copy. Only files travel this way.
+
+## Troubleshooting
+
+<details>
+<summary><strong>It says "0 devices found"</strong></summary>
+<br>
+
+Keep the *Receive* screen open on the other phone, and make sure Wi-Fi and location are on. If Wi-Fi Direct is unavailable on one of the phones, connect both to the same Wi-Fi network: the device will show up automatically. Then tap *Search again*.
+
+</details>
+
+<details>
+<summary><strong>The pairing code expired</strong></summary>
+<br>
+
+Codes live five minutes on purpose, so a code left on a screen can't be used later. Tap *New code* on the receiving phone and enter or scan the new one. Nothing else resets: the phones just wait.
+
+</details>
+
+<details>
+<summary><strong>My documents don't show up in the list</strong></summary>
+<br>
+
+Reading documents (PDF, Word, Excel...) from anywhere on the storage needs *All files access*, which is a special Android permission. The app shows a *Grant file access* button that takes you straight to the system setting. Turn it on and come back to the list.
+
+</details>
+
+<details>
+<summary><strong>USB cable: "No device detected"</strong></summary>
+<br>
+
+The phone that drives the copy is this one, so it needs the host (OTG) port. Plug the cable and tap the button again. On the other phone, pull down the USB notification and choose *File transfer* (MTP), otherwise its storage stays locked. Contacts, SMS and calls never travel over the cable, only files do.
+
+</details>
+
+<details>
+<summary><strong>The QR code is not recognized</strong></summary>
+<br>
+
+Hold the phone steady and give it another try, or just type the six digits by hand. If the camera permission was denied, the code field is the way in: the QR is only a shortcut.
+
+</details>
+
+<details>
+<summary><strong>I can't find the received SMS in my messaging app</strong></summary>
+<br>
+
+That is Android being strict: third-party apps can't write SMS and calls into the system. They are kept in the *Received log* inside Copia Dati, with sender, date and content, ready to consult.
+
+</details>
+
+## Good to know
+
+- **Nothing leaves the phones.** No account, no server, no analytics: content only moves over the direct link between the two devices.
+- **Permissions** are all tied to a concrete job:
 
 | Permission | Why |
 | --- | --- |
@@ -68,28 +172,11 @@ For the cable path: plug the phones together (OTG adapter if needed), choose **U
 | Camera | Scan the pairing QR code |
 | USB access | Read the phone connected by cable |
 
----
+- Stopping a transfer midway keeps what already arrived; you can run another transfer for the rest.
+- Wi-Fi Direct discovery needs location services on (Android asks for it), and both phones must be in range like any Wi-Fi device.
 
-## Building
+## More
 
-```bash
-./gradlew assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
-```
-
-Open the project in Android Studio (latest stable) and run it on a device, or build from the command line as above. Unit tests cover the transfer protocol over loopback TCP sockets, including byte-exact integrity for many files, cancellation and the pairing handshake.
-
-```bash
-./gradlew testDebugUnitTest
-```
-
----
-
-## Tech stack
-
-- Kotlin, Jetpack Compose (Material 3)
-- Wi-Fi Direct (P2P) + a binary TCP protocol over loopback sockets
-- MediaStore queries across all volumes and albums
-- ZXing core for QR generation and decoding
-- Room for the received SMS/call log database
-- USB host API for MTP transfers over cable
+- [Italian version](README.it.md)
+- Built with Kotlin and Jetpack Compose (Material 3): Wi-Fi Direct and a small binary TCP protocol for the transfer, MediaStore queries for browsing, ZXing for the QR code, Room for the received log, the USB host API (MTP) for the cable.
+- Source layout: `app/src/main/java/com/vincenzo/copiadati` (`transfer/` for the network and cable code, `data/` for content and imports, `ui/` for the screens).
