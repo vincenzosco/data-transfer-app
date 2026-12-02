@@ -160,7 +160,8 @@ fun ScreenHeader(
         ) {
             IconButton(
                 onClick = onBack,
-                modifier = Modifier.size(40.dp),
+                // 48dp: Android's minimum touch target for the back action.
+                modifier = Modifier.size(48.dp),
             ) {
                 Icon(
                     Icons.Rounded.ArrowBack,

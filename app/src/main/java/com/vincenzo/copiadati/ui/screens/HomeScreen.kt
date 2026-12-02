@@ -382,7 +382,8 @@ private fun LanguagePill(
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp),
+            // Vertical padding brings the pill to a 48dp touch target.
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 15.dp),
         )
     }
 }
