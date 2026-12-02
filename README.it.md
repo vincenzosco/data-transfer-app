@@ -17,6 +17,7 @@
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square" alt="Android 11 e successivi"></a>
   <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-0E7A68?style=flat-square" alt="Collegamento via Wi-Fi Direct, rete Wi-Fi condivisa o cavo USB">
   <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-0E7A68?style=flat-square" alt="Interfaccia in italiano e inglese">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E7A68?style=flat-square" alt="Licenza MIT"></a>
 </p>
 
 <p align="center">
@@ -178,5 +179,6 @@ Tieni fermo il telefono e riprova, oppure digita le sei cifre a mano. Se il perm
 ## Altro
 
 - [Versione inglese](README.md)
+- Licenza: MIT, vedi [`LICENSE`](LICENSE).
 - Scritto in Kotlin con Jetpack Compose (Material 3): Wi-Fi Direct e un piccolo protocollo TCP binario per il trasferimento, query MediaStore per l'esplorazione, ZXing per il QR code, Room per il registro ricevuto, USB host API (MTP) per il cavo.
 - Struttura del codice: `app/src/main/java/com/vincenzo/copiadati` (`transfer/` per rete e cavo, `data/` per contenuti e importazioni, `ui/` per le schermate).

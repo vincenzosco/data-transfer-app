@@ -17,6 +17,7 @@
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square" alt="Android 11 and newer"></a>
   <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-0E7A68?style=flat-square" alt="Connects over Wi-Fi Direct, the shared Wi-Fi network or a USB cable">
   <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-0E7A68?style=flat-square" alt="Interface in Italian and English">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E7A68?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -178,5 +179,6 @@ That is Android being strict: third-party apps can't write SMS and calls into th
 ## More
 
 - [Italian version](README.it.md)
+- License: MIT, see [`LICENSE`](LICENSE).
 - Built with Kotlin and Jetpack Compose (Material 3): Wi-Fi Direct and a small binary TCP protocol for the transfer, MediaStore queries for browsing, ZXing for the QR code, Room for the received log, the USB host API (MTP) for the cable.
 - Source layout: `app/src/main/java/com/vincenzo/copiadati` (`transfer/` for the network and cable code, `data/` for content and imports, `ui/` for the screens).
