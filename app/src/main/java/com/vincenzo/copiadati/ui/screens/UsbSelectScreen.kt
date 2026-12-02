@@ -2,6 +2,7 @@ package com.vincenzo.copiadati.ui.screens
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,6 +14,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +28,7 @@ import com.vincenzo.copiadati.data.CategoryStat
 import com.vincenzo.copiadati.data.TransferCategory
 import com.vincenzo.copiadati.ui.AppViewModel
 import com.vincenzo.copiadati.ui.CategoryCard
+import com.vincenzo.copiadati.ui.EmptyState
 import com.vincenzo.copiadati.ui.LocalStrings
 import com.vincenzo.copiadati.ui.MonoText
 import com.vincenzo.copiadati.ui.PrimaryButton
@@ -81,7 +85,7 @@ fun UsbSelectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
             TransferCategory.DOCUMENTS,
         )
 
-        if (vm.stats.isEmpty() && vm.selectError == null) {
+        if (vm.usbStatsLoading) {
             LazyColumn(modifier = Modifier.weight(1f).padding(horizontal = 16.dp)) {
                 item {
                     Spacer(Modifier.height(8.dp))
@@ -97,6 +101,20 @@ fun UsbSelectScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
                         shape = RoundedCornerShape(18.dp),
                     )
                 }
+            }
+        } else if (vm.stats.isEmpty() && vm.selectError == null) {
+            // Enumeration finished with nothing to copy: say so instead of
+            // showing loading placeholders forever.
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                EmptyState(
+                    icon = Icons.Rounded.PhotoLibrary,
+                    title = t.noElements,
+                    hint = t.noElementsHint,
+                )
             }
         } else {
             LazyColumn(

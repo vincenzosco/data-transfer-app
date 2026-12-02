@@ -26,6 +26,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,6 +68,15 @@ fun TransferScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
         vm.goHome()
     }
 
+    // The stop dialog must never outlive a cancellable transfer: once the
+    // transfer reaches a terminal state, dismiss it so the real outcome
+    // (done / failed / cancelled) is not hidden behind a stale modal.
+    LaunchedEffect(state) {
+        if (state !is TransferUiState.Connecting && state !is TransferUiState.Running) {
+            showCancelDialog = false
+        }
+    }
+
     if (showCancelDialog) {
         AlertDialog(
             onDismissRequest = { showCancelDialog = false },
@@ -101,7 +111,7 @@ fun TransferScreen(vm: AppViewModel, modifier: Modifier = Modifier) {
         )
         when (state) {
             is TransferUiState.Connecting -> ConnectingView(vm)
-            is TransferUiState.Running -> ProgressView(state, onCancel = { vm.cancelTransfer() })
+            is TransferUiState.Running -> ProgressView(state, onCancel = { showCancelDialog = true })
             is TransferUiState.Done -> DoneView(vm, state.summary)
             is TransferUiState.Cancelled -> CancelledView(vm)
             is TransferUiState.Failed -> FailedView(vm, state.message)

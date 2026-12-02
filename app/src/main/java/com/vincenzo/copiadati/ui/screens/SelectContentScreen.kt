@@ -710,8 +710,12 @@ private val DESTINATION_FOLDERS = listOf(
 private fun SummaryBar(vm: AppViewModel) {
     val t = LocalStrings.current
     val mediaBytes = vm.selectedMedia.sumOf { it.sizeBytes }
-    val dataCount = vm.selected.mapNotNull { vm.dataStats[it] }.sumOf { it.count }
-    val totalItems = vm.selectedMedia.size + dataCount
+    // One packet per data category is what actually travels over the wire (see
+    // buildItems), so the headline counts each data set as one item and the
+    // breakdown keeps the record counts. The number here then matches the Done
+    // screen instead of promising records and reporting packets.
+    val dataSets = vm.selected.count { (vm.dataStats[it]?.count ?: 0) > 0 }
+    val totalItems = vm.selectedMedia.size + dataSets
 
     // Count of selected files per destination folder.
     val mediaCounts = vm.selectedMedia.groupingBy { it.category }.eachCount()

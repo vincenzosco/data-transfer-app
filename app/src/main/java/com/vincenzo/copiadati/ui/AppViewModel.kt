@@ -211,6 +211,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var selectError by mutableStateOf<String?>(null)
         private set
+    /** True while the USB category statistics are still being enumerated. */
+    var usbStatsLoading by mutableStateOf(false)
+        private set
 
     // Gallery browse: volumes, albums, current scope and per-file selection
     var volumes by mutableStateOf<List<String>>(emptyList())
@@ -347,21 +350,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         usbDirection = direction
         selectError = null
         screen = Screen.UsbSelect
+        stats = emptyMap()
+        selected = emptySet()
+        usbStatsLoading = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                if (direction == UsbDirection.PULL) {
-                    usbFiles = usb.enumerateMedia()
-                    stats = usbFiles
-                        .groupBy { it.category }
+                val loaded = if (direction == UsbDirection.PULL) {
+                    val files = usb.enumerateMedia()
+                    if (usbDirection == direction) usbFiles = files
+                    files.groupBy { it.category }
                         .mapValues { (_, list) ->
                             CategoryStat(list.size.toLong(), list.sumOf { it.sizeBytes })
                         }
                 } else {
-                    stats = mediaStatsFromDevice()
+                    mediaStatsFromDevice()
                 }
-                selected = stats.filterValues { it.count > 0 }.keys
+                // Same stale-result guard as selectScope: an enumeration for a
+                // direction the user already left must not overwrite the current one.
+                if (usbDirection == direction) {
+                    stats = loaded
+                    selected = loaded.filterValues { it.count > 0 }.keys
+                }
             } catch (e: Exception) {
-                selectError = strings.usbReadFailed(e.message ?: "error")
+                if (usbDirection == direction) {
+                    selectError = strings.usbReadFailed(e.message ?: "error")
+                }
+            } finally {
+                if (usbDirection == direction) usbStatsLoading = false
             }
         }
     }
@@ -565,14 +580,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (isUsb) {
             usbCancelled.set(true)
             usbJob?.cancel()
-            if (transferState !is TransferUiState.Done) {
-                transferState = TransferUiState.Cancelled
-            }
         } else {
             engine.cancel()
-            if (transferState !is TransferUiState.Done) {
-                transferState = TransferUiState.Cancelled
-            }
+        }
+        // Only a still-running transfer is cancelled: a terminal Failed or Done
+        // keeps its real outcome instead of being rewritten as Cancelled.
+        when (transferState) {
+            TransferUiState.Idle,
+            is TransferUiState.Connecting,
+            is TransferUiState.Running -> transferState = TransferUiState.Cancelled
+            else -> Unit
         }
     }
 
@@ -667,10 +684,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         peers = merged
-        discoveryError = if (merged.isEmpty() && !isConnecting) {
-            strings.noDevicesFound
-        } else {
-            null
+        // Discovery owns only the "no devices found" hint: a real connection or
+        // handshake error stays on screen until the next explicit action.
+        if (discoveryError == strings.noDevicesFound) discoveryError = null
+        if (merged.isEmpty() && !isConnecting && discoveryError == null) {
+            discoveryError = strings.noDevicesFound
         }
     }
 
