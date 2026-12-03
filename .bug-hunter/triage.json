@@ -1,0 +1,115 @@
+{
+  "generatedAt": "2026-12-02T15:58:35.214Z",
+  "target": "/Users/vincenzo/Documents/data-transfer-app",
+  "totalFiles": 30,
+  "scannableFiles": 27,
+  "strategy": "extended",
+  "modeFile": "modes/extended.md",
+  "needsLoop": false,
+  "fileBudget": 17,
+  "avgLines": 285,
+  "avgTokensPerFile": 2709,
+  "estimatedTotalLines": 8550,
+  "sampledFiles": 30,
+  "plannedChunkCount": 2,
+  "domains": [
+    {
+      "path": "app/src",
+      "tier": "MEDIUM",
+      "fileCount": 29,
+      "riskBreakdown": {
+        "critical": 0,
+        "high": 0,
+        "medium": 26,
+        "low": 0,
+        "context-only": 3
+      }
+    },
+    {
+      "path": ".",
+      "tier": "MEDIUM",
+      "fileCount": 1,
+      "riskBreakdown": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "context-only": 0
+      }
+    }
+  ],
+  "scanOrder": [
+    "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+    "gradlew"
+  ],
+  "tokenEstimate": {
+    "recon": 600,
+    "perHunterChunk": 46053,
+    "totalPipeline": 79143
+  },
+  "recommendations": [],
+  "riskMap": {
+    "critical": [],
+    "high": [],
+    "medium": [
+      "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt",
+      "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+      "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt",
+      "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt",
+      "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+      "gradlew"
+    ],
+    "low": [],
+    "context-only": [
+      "app/src/androidTest/java/com/vincenzo/copiadati/ExampleInstrumentedTest.kt",
+      "app/src/test/java/com/vincenzo/copiadati/ExampleUnitTest.kt",
+      "app/src/test/java/com/vincenzo/copiadati/transfer/TransferProtocolTest.kt"
+    ]
+  }
+}

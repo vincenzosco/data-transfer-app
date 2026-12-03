@@ -1,0 +1,57 @@
+[
+  {
+    "bugId": "BUG-801",
+    "severity": "Medium",
+    "category": "logic",
+    "file": "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+    "lines": "58-84",
+    "claim": "The stop-confirmation dialog is driven by the local flag showCancelDialog, which is never reset when the transfer leaves Connecting/Running. If the transfer terminates while the dialog is open, the modal stays overlaid on the Done/Failed screen, and tapping 'Stop' calls vm.cancelTransfer() against a terminal state: cancelTransfer's guard only protects TransferUiState.Done, so a Failed transfer is overwritten with TransferUiState.Cancelled and the screen switches to the 'Transfer cancelled / data kept' view, silently discarding the actual failure and its error message (e.g. 'receive failed', 'connection lost').",
+    "evidence": "TransferScreen.kt:58 'var showCancelDialog by remember { mutableStateOf(false) }'; :64-67 BackHandler(enabled = Done|Cancelled|Failed) and :70-84 'if (showCancelDialog) { AlertDialog(... confirmButton = { TextButton(onClick = { showCancelDialog = false; vm.cancelTransfer() }) { Text(t.stop) } } ...)' — the dialog render is unconditional on transfer state, while the state render (:88-96 'when (state) ... is TransferUiState.Failed -> FailedView(vm, state.message)') is independent of the dialog. AppViewModel.kt:564-575 'fun cancelTransfer() { ... engine.cancel(); if (transferState !is TransferUiState.Done) { transferState = TransferUiState.Cancelled } }' — the guard covers Done only, so Failed is replaced. Failure states are set in AppViewModel.kt:805-818 ('transferState = TransferUiState.Failed(e.message ?: strings.receiveFailed)' guarded only by screen == Screen.Transfer), so a failure arriving while the dialog is open lands under the still-open modal.",
+    "runtimeTrigger": "Start a transfer (Wi-Fi send or receive). During TransferUiState.Running press Back to open the 'Stop the transfer?' dialog and leave it open. Now drop the connection (peer walks away / Wi-Fi turns off): the engine throws and AppViewModel sets TransferUiState.Failed. The FailedView renders behind the still-open dialog. Tap 'Stop' in the dialog: showCancelDialog=false and vm.cancelTransfer() runs, replacing Failed with Cancelled — the user is shown 'Transfer cancelled / Data already transferred has been kept' with a single Done button, and the real failure reason is never surfaced. Variant: if the transfer completes while the dialog is open, the modal remains over DoneView until manually dismissed.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:564-575 (cancelTransfer guard protects Done only)",
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:805-818 (startReceiving failure path sets Failed while screen == Transfer)"
+    ],
+    "confidenceScore": 78,
+    "confidenceLabel": "medium",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-802",
+    "severity": "Low",
+    "category": "edge-case",
+    "file": "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+    "lines": "84-110",
+    "claim": "The screen infers 'still loading' from `vm.stats.isEmpty() && vm.selectError == null`, but on the PULL path the view model builds stats by grouping the enumerated MTP files, which yields an EMPTY map when the connected device has no photos/videos/music/documents (no error is set). The screen then renders the skeleton loading rows forever instead of an empty state; the summary bar shows 'nothing selected' with the Copy button disabled, so the user is stuck on a perpetual loading screen with no forward action.",
+    "evidence": "UsbSelectScreen.kt:84 'if (vm.stats.isEmpty() && vm.selectError == null) { LazyColumn { ... items(visibleCategories.size) { SkeletonBox(...) } } } else { ... CategoryCard list ... }'. AppViewModel.kt:353-357 (chooseUsbDirection, PULL branch) 'usbFiles = usb.enumerateMedia(); stats = usbFiles.groupBy { it.category }.mapValues { (_, list) -> CategoryStat(list.size.toLong(), list.sumOf { it.sizeBytes }) }' — an empty usbFiles list produces emptyMap() and leaves selectError == null. Contrast AppViewModel.kt:979-984: the PUSH branch (mediaStatsFromDevice) always returns 4 map keys, so only PULL can present stats.isEmpty() after loading completes.",
+    "runtimeTrigger": "Connect a phone via USB cable whose MTP storage contains no photos, videos, music or documents (fresh/emulator device, or media stored outside MTP-visible locations). On UsbConnectScreen the device reaches Ready; tap the 'pull' direction card. enumerateMedia() returns an empty list, stats stays emptyMap() and selectError stays null, so UsbSelectScreen shows 4 skeleton placeholder rows and the 'What to copy to this phone' header indefinitely; the bottom bar says 'nothing selected' and the Copy button is disabled. Nothing but Back (leaving the whole USB flow) ever changes the screen.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:347-365 (chooseUsbDirection builds stats from usbFiles.groupBy for PULL)",
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:979-984 (mediaStatsFromDevice always returns 4 keys; only PULL can end up with an empty map)"
+    ],
+    "confidenceScore": 80,
+    "confidenceLabel": "medium",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-803",
+    "severity": "Low",
+    "category": "data-integrity",
+    "file": "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt",
+    "lines": "712-755",
+    "claim": "SummaryBar derives its 'N elements' total as selectedMedia.size + the sum of the RECORD counts of the selected data categories (contacts count, SMS count, call count), and its size line as media bytes only. The transfer, however, sends exactly ONE packet per selected data category (Contatti.json / SMS.json / Chiamate.json) plus one packet per media file, and the completion screen reports summary.transferredItems (packet count) and summary.transferredBytes (including the JSON payloads). The same selection therefore shows contradictory element counts before and after the transfer (e.g. 100 contacts -> '100 elements' before, '1 element' after), and the pre-transfer size understates the bytes that will actually be sent.",
+    "evidence": "SelectContentScreen.kt:712-714 'val mediaBytes = vm.selectedMedia.sumOf { it.sizeBytes }; val dataCount = vm.selected.mapNotNull { vm.dataStats[it] }.sumOf { it.count }; val totalItems = vm.selectedMedia.size + dataCount'; :745-753 appends t.itemsCount(totalItems.toLong()) and, only when mediaBytes > 0, formatBytes(mediaBytes) — data payload bytes never counted. AppViewModel.kt:902-924 buildItems() adds at most three TransferItems for data ('Contatti.json', 'SMS.json', 'Chiamate.json'), one per selected category regardless of record count; TransferEngine.kt:208 'transferredItems = items.size' counts those packets; TransferScreen.kt:275 shows '\"${t.itemsCount(summary.transferredItems.toLong())} · ${formatBytes(summary.transferredBytes)}\"'. The same itemsCount() wording ('elementi'/'items') is used for both incompatible quantities.",
+    "runtimeTrigger": "Sender picks the Data tab and selects only Contacts on a phone with 100 contacts (no media files selected). The summary bar reads '100 elementi'. Tap Send: the transfer sends 1 item (Contatti.json). The Done screen then reads '1 elemento · 12 KB' — the promised count has vanished and a size appears that was never shown before. With 5 photos + 1500 SMS selected the bar reads '1.505 elementi · <media bytes>' while the completion screen reports '8 elementi' and a larger byte total.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:902-924 (buildItems: one JSON packet per selected data category)",
+      "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:207-208 (transferredItems = items.size)",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt:275 (Done screen reports packet count and total transferred bytes)"
+    ],
+    "confidenceScore": 62,
+    "confidenceLabel": "low",
+    "stride": "N/A",
+    "cwe": "N/A"
+  }
+]

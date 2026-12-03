@@ -1,0 +1,50 @@
+{
+  "critical": [],
+  "high": [],
+  "medium": [
+    "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt",
+    "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+    "gradlew"
+  ],
+  "contextOnly": [
+    "app/src/test/java/com/vincenzo/copiadati/transfer/TransferProtocolTest.kt",
+    "app/src/test/java/com/vincenzo/copiadati/ExampleUnitTest.kt",
+    "app/src/androidTest/java/com/vincenzo/copiadati/ExampleInstrumentedTest.kt"
+  ],
+  "notes": [
+    "Tech stack: Kotlin 2.2.10 + Jetpack Compose (Material 3), Android 11+ (minSdk 30, targetSdk 36), coroutines, Room 2.8.4, ZXing 3.5.3, MediaStore, android.mtp USB host API.",
+    "Single-module Android app (module :app). No network server; both phones are peers. App id com.vincenzo.copiadati.",
+    "TRUST BOUNDARY 1 (highest): custom binary TCP protocol spoken to the peer phone. TransferProtocol.kt handshakes with DataInputStream.readUTF (hello, peerName, TransferIntent.valueOf(readUTF), pairing code), then reads file headers (count readInt, category readByte, name readUTF, metadata readUTF, size readLong). All of this is attacker-controlled input on ports 42108 (Wi-Fi Direct) and 42109 (mDNS fallback).",
+    "TRUST BOUNDARY 2: mDNS/DNS-SD discovery (NetworkDiscoveryManager, service type _copia._tcp.): serviceName/host/port from the network become PeerDevice entries and UI list rows; foundPeers is a plain mutable map updated from NsdManager callbacks (main-thread assumptions worth checking).",
+    "TRUST BOUNDARY 3: QR payload decoded via ZXing (QrCode.decodeQrCode) and typed six-digit code: both feed the handshake; expiry is enforced with PAIRING_CODE_TTL_MS = 5*60_000 in AppViewModel.",
+    "TRUST BOUNDARY 4: imported data formats: contacts/SMS/call-log JSON parsed in ContentImporters.kt, then written to ContactsContract (applyBatch) or Room (ReceivedDatabase). File metadata (name, size) from the protocol is used to build MediaStore inserts and FileProvider paths.",
+    "TRUST BOUNDARY 5: USB/MTP peer (UsbHostManager): MtpObjectInfo names/sizes/ids from the other phone drive file copies and destination paths; USB permission flow via PendingIntent broadcast.",
+    "State/concurrency boundaries: TransferEngine runs a transfer coroutine with progress state; AppViewModel holds large mutable UI state updated from network callbacks, coroutines and broadcasts; cancellation must abort both sides (tested in TransferProtocolTest.cancellation_abortsBothSides).",
+    "Error boundaries: runCatching used in several places (mDNS register/discover, USB open); errors must surface to the UI (L10n has connectionFailed/usbReadFailed/etc.). Silent catches are a known risk area.",
+    "Bug-prone patterns to prioritize: length/size validation before allocation (readInt count, readLong size, UTF length), category/name confusion between protocol codes and MediaStore paths, partial-failure state after cancel, expiry/TOCTOU on pairing code, map/state mutation from multiple threads, path traversal via peer-supplied file names, error swallowing in runCatching blocks."
+  ]
+}

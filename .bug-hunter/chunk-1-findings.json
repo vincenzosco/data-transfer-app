@@ -1,0 +1,72 @@
+[
+  {
+    "bugId": "BUG-101",
+    "severity": "High",
+    "category": "data-integrity",
+    "file": "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+    "lines": "84-133",
+    "claim": "importContacts builds applyBatch batches containing up to ~40 contacts, but every data row is linked to its raw contact with withValueBackReference(RAW_CONTACT_ID, 0). Back reference 0 always resolves to the FIRST operation of the batch (the first contact's RawContacts insert), so the name/phone/email/company/note rows of every subsequent contact in the batch are attached to the first contact of that batch; those contacts are created as empty raw contacts and never appear in the address book, while the first contact of each batch accumulates the data of dozens of different people (multiple StructuredName rows, foreign phone numbers and emails).",
+    "evidence": "ContentImporters.kt:84-87 adds the RawContacts insert to ops; lines 89-133 add data ops via dataOp(0, ...) for every contact; lines 176-189 dataOp builds .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, rawContactBackRef) with rawContactBackRef hardcoded to 0 at every call site; flush() at lines 75-80 calls applyBatch on the accumulated ops and is invoked only when ops.size >= 80 (line 136) and at the end, so one batch routinely contains many contacts. Android docs (ContactsContract.RawContacts batch pattern) require rawContactInsertIndex = ops.size() captured at each contact's insert and passed to its data rows; back reference 0 is valid only when the batch starts with that contact's insert. Verified against developer.android.com ContactsContract.RawContacts sample: 'withValueBackReference refers to the ContentProviderResult indexed by the second argument'.",
+    "runtimeTrigger": "Transfer any contacts JSON with >= 2 entries (e.g. 2 contacts in one transfer, or 200 contacts producing batches of up to ~40). On import, contact #2..N of each batch become empty raw contacts (invisible in the Contacts app) and all their data is written onto the first raw contact of the batch. Reproducible on every import; no crash, silent corruption of the address book.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:286-299 (consumePayload calls importContacts with peer-supplied JSON)",
+      "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt:425-445 (serializeContacts emits multi-contact arrays, so multi-contact batches are the normal case)"
+    ],
+    "confidenceScore": 93,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-102",
+    "severity": "Medium",
+    "category": "resource-leak",
+    "file": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+    "lines": "97-101",
+    "claim": "unregisterService() calls nsdManager.unregisterService(null). NsdManager identifies the registration to remove by the exact RegistrationListener instance passed to registerService (documented: 'This should be the listener object that was passed to registerService. It identifies the service that should be unregistered'), and null is not a valid listener (the API throws IllegalArgumentException on some SDK levels). The exception is swallowed by runCatching, so the mDNS service is never actually unregistered after stop(): the phone keeps advertising '_copia._tcp.' after the receive flow ends, and since registered is forced to false a later start() registers a second live service (the name-conflict retry at lines 83-85 renames it to 'name-1'), leaving phantom/duplicate entries in peer discovery.",
+    "evidence": "NetworkDiscoveryManager.kt:97-101: 'private fun unregisterService() { if (!registered) return; runCatching { nsdManager.unregisterService(null) }; registered = false }'. The registering listener is an anonymous object created inside registerWithName (lines 67-95) and is never stored, so even a non-null unregister is impossible with the current code. Also registered is set true only in the async onServiceRegistered callback (line 80), so two start(advertise=true) calls before the callback each register a service that can never be unregistered. Verified against developer.android.com NsdManager reference: unregisterService(listener) requires 'the listener object that was passed to registerService'; passing an unregistered/null listener throws IllegalArgumentException on T SDK extension < 22.",
+    "runtimeTrigger": "Run a receive flow that registers the mDNS service via start(advertise=true, ...), then end it (stop() is called, e.g. on leaving the receive screen or finishing a transfer). The device continues to be advertised on the LAN: a sender on the same network still discovers the receiver and tries to connect to a dead endpoint. Starting a second receive flow re-registers while the old registration is live, producing duplicate/renamed service names ('Name-1') in the sender's peer list.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt:67-95 (registerWithName creates the listener that is later never retrievable)"
+    ],
+    "confidenceScore": 88,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-103",
+    "severity": "Medium",
+    "category": "error-handling",
+    "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+    "lines": "115-121, 136-141, 164-169",
+    "claim": "Cancellation is correctly translated to TransferProtocol.TransferCancelledException only inside ConnectedSession.send/receive (lines 219-221 and 278-280 check cancelled.get()), but the connection phase ignores the cancelled flag entirely. When cancel() closes the active sockets (lines 47-51) while accept(), socket.connect() or the handshake is blocked: (a) accept() throws SocketException which is NOT caught (only SocketTimeoutException is, line 117) and escapes as a raw java.net.SocketException instead of any engine error type; (b) connect() failures are always rethrown as TransferException(peerUnreachable) (line 140) even when caused by the user's own cancel; (c) handshake read failures are wrapped as TransferException(handshakeFailed) (line 168) without checking cancelled. A user-initiated cancel during the up-to-60s waiting window or the handshake is therefore reported as a connection/handshake error instead of a cancellation.",
+    "evidence": "TransferEngine.kt:115-122 accept() catch clause handles only SocketTimeoutException; cancel() at 47-51 closes activeServer/activeSocket and sets cancelled=true, but listenInternal/connectToHostInternal/establishSession never read cancelled; 137-140 catch (e: Exception) -> throw TransferException(peerUnreachable); 164-168 catch (e: Exception) -> throw TransferException(handshakeFailed). Contrast with 219-221/278-280 which do 'if (cancelled.get()) throw TransferProtocol.TransferCancelledException()', and with TransferProtocolTest.cancellation_abortsBothSides whose comment states a read failure with cancellation active 'becomes a cancellation (as in the real engine)'.",
+    "runtimeTrigger": "Start a receive (listen() blocks in server.accept() for up to 60s) and tap the cancel button while waiting: cancel() closes the ServerSocket, accept() throws SocketException('Socket closed'), which propagates raw out of listen() so the UI shows an unexpected connection failure instead of a clean cancel. Same on the sender: cancel during the 30s socket.connect produces 'peer unreachable', and cancel during the pairing-code handshake produces a handshake-failed error.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:219-221,278-280 (send/receive handle the same situation correctly)",
+      "app/src/test/java/com/vincenzo/copiadati/transfer/TransferProtocolTest.kt:cancellation_abortsBothSides (expected cancellation semantics)"
+    ],
+    "confidenceScore": 74,
+    "confidenceLabel": "medium",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-104",
+    "severity": "Low",
+    "category": "error-handling",
+    "file": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+    "lines": "107-114",
+    "claim": "mDNS resolve failures are silently discarded: onResolveFailed is an empty lambda and the service is never retried or re-queued. NsdManager.resolveService is a one-shot call per onServiceFound event and is known to fail transiently (e.g. error code 3 / GSLB failures); when it does, a perfectly valid receiver never appears in foundPeers and the sender's peer list stays empty with no error surfaced to the UI and no automatic retry, until the user manually triggers refresh() or the service is lost and re-announced.",
+    "evidence": "NetworkDiscoveryManager.kt:107-114: onServiceFound -> nsdManager.resolveService(serviceInfo, object : NsdManager.ResolveListener { override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit; ... }). Nothing records the failure, no retry is scheduled, and onServiceFound is not re-delivered by the framework for an already-found service, so the only recovery path is refresh()/discovery restart.",
+    "runtimeTrigger": "On a LAN where resolveService fails once for the receiver's announcement (transient NsdManager failure, documented flaky behavior on Android 10-14 devices), the sender's discovery screen remains empty indefinitely even though the receiver is advertising; only an explicit refresh rediscovers it.",
+    "crossReferences": [
+      "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt:53-58 (refresh() is the only recovery path)"
+    ],
+    "confidenceScore": 58,
+    "confidenceLabel": "low",
+    "stride": "N/A",
+    "cwe": "N/A"
+  }
+]

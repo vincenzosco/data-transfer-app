@@ -1,0 +1,12 @@
+{
+  "runId": "bh-20261202-copiadati-1",
+  "generatedAt": "2026-12-02T21:20:00.000Z",
+  "mode": "extended single-pass (delegated subagents + local-sequential)",
+  "target": "data-transfer-app (Copia Dati, Android 11+)",
+  "filesScanned": 27,
+  "threatModelLoaded": false,
+  "dependencies": {
+    "status": "not-applicable",
+    "reason": "Gradle/JVM project; dep-scan supports npm/pnpm/yarn/bun lockfiles only. Dependency versions were read from gradle/libs.versions.toml but not vulnerability-scanned (scanner-unsupported, not clean)."
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "skillDir": "/Users/vincenzo/.agents/skills/bug-hunter",
+  "targetFiles": [
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+    "gradlew"
+  ],
+  "riskMap": {
+    "critical": [],
+    "high": [],
+    "medium": [
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+      "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+      "gradlew"
+    ],
+    "contextOnly": []
+  },
+  "techStack": {
+    "framework": "Kotlin + Jetpack Compose (Material 3), Android 11+ (minSdk 30)",
+    "auth": "Pairing: six-digit code + QR, TTL 5 min, validated in handshake",
+    "database": "Room (received SMS/call log), MediaStore for media",
+    "dependencies": [
+      "androidx.compose",
+      "room",
+      "zxing-core",
+      "kotlinx-coroutines",
+      "android.mtp (USB host)"
+    ]
+  },
+  "outputSchema": {
+    "artifact": "findings",
+    "schemaVersion": 1,
+    "schemaFile": "schemas/findings.schema.json"
+  }
+}

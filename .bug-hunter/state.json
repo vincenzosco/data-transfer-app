@@ -1,0 +1,754 @@
+{
+  "schemaVersion": 3,
+  "generation": 11,
+  "mode": "extended",
+  "createdAt": "2026-12-02T16:01:50.358Z",
+  "updatedAt": "2026-12-02T20:09:15.080Z",
+  "chunkSize": 8,
+  "maxSourceTokens": 48000,
+  "enforceTokenBudget": false,
+  "runtime": {
+    "parallelDisabled": false
+  },
+  "metrics": {
+    "filesTotal": 27,
+    "filesScanned": 27,
+    "chunksTotal": 4,
+    "chunksDone": 3,
+    "findingsTotal": 20,
+    "findingsUnique": 16,
+    "lowConfidenceFindings": 7
+  },
+  "chunks": [
+    {
+      "id": "chunk-1",
+      "files": [
+        "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt",
+        "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+        "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt",
+        "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt",
+        "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt"
+      ],
+      "estimatedSourceTokens": 17515,
+      "oversized": false,
+      "status": "done",
+      "retries": 0,
+      "startedAt": null,
+      "completedAt": "2026-12-02T17:05:39.728Z",
+      "lastError": null
+    },
+    {
+      "id": "chunk-2",
+      "files": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt"
+      ],
+      "estimatedSourceTokens": 28558,
+      "oversized": false,
+      "status": "in_progress",
+      "retries": 1,
+      "startedAt": "2026-12-02T17:06:46.473Z",
+      "completedAt": null,
+      "lastError": null
+    },
+    {
+      "id": "chunk-3",
+      "files": [
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt"
+      ],
+      "estimatedSourceTokens": 27913,
+      "oversized": false,
+      "status": "done",
+      "retries": 0,
+      "startedAt": null,
+      "completedAt": "2026-12-02T20:09:14.921Z",
+      "lastError": null
+    },
+    {
+      "id": "chunk-4",
+      "files": [
+        "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt",
+        "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt",
+        "gradlew"
+      ],
+      "estimatedSourceTokens": 3761,
+      "oversized": false,
+      "status": "done",
+      "retries": 0,
+      "startedAt": null,
+      "completedAt": "2026-12-02T20:09:15.024Z",
+      "lastError": null
+    }
+  ],
+  "fileStates": {
+    "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.074Z",
+      "hash": "b985aad921e084283567d2ffa6131b15088a8eb11e4963948ae68b20578af042",
+      "initialHash": "b985aad921e084283567d2ffa6131b15088a8eb11e4963948ae68b20578af042"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.074Z",
+      "hash": "c08b8d8a630c479c4286261a6bcfd868252b2d83ebdfc8397ede50fdb2fed23e",
+      "initialHash": "c08b8d8a630c479c4286261a6bcfd868252b2d83ebdfc8397ede50fdb2fed23e"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.074Z",
+      "hash": "589b4a0324cf130b17f8eb6bd6cd61f53682652525e39eaecbbf083ab1906cf3",
+      "initialHash": "589b4a0324cf130b17f8eb6bd6cd61f53682652525e39eaecbbf083ab1906cf3"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.075Z",
+      "hash": "d77e69df42e615fa95ce1e4adb6431622bdbc47bf7f60ef7bdcba9a62354da58",
+      "initialHash": "d77e69df42e615fa95ce1e4adb6431622bdbc47bf7f60ef7bdcba9a62354da58"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.075Z",
+      "hash": "23fdaa440ad2015fb91f2d66fad15a3cfbcab91c00cd814184d80b7205b09dbc",
+      "initialHash": "23fdaa440ad2015fb91f2d66fad15a3cfbcab91c00cd814184d80b7205b09dbc"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.075Z",
+      "hash": "e49f8530f782f88c6226d697dbe7f560502afbcee34d4f36fbe0c7cd26e24936",
+      "initialHash": "e49f8530f782f88c6226d697dbe7f560502afbcee34d4f36fbe0c7cd26e24936"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.075Z",
+      "hash": "9000b5f0fc38b76f3f7cc6bb9c2707e970b5e2395755138d334be4f90b86d5a4",
+      "initialHash": "9000b5f0fc38b76f3f7cc6bb9c2707e970b5e2395755138d334be4f90b86d5a4"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.075Z",
+      "hash": "0abebdde8c01f8448d7b4f0b385d946a427ee323be11d31805571b98a616ccc8",
+      "initialHash": "0abebdde8c01f8448d7b4f0b385d946a427ee323be11d31805571b98a616ccc8"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "2c47cc3df321431b1cb43e429f28cd1e5fcc413059887786b6b6e38d47e593af",
+      "initialHash": "2c47cc3df321431b1cb43e429f28cd1e5fcc413059887786b6b6e38d47e593af"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "d8a309631c74a125a2445de7d7e869f351dbf8c283a86428ef99552d1256e2fd",
+      "initialHash": "d8a309631c74a125a2445de7d7e869f351dbf8c283a86428ef99552d1256e2fd"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "c66ab356e711cc6e620e9984819d4a9bd66a4333904ebb4c82e4fa7562f03210",
+      "initialHash": "c66ab356e711cc6e620e9984819d4a9bd66a4333904ebb4c82e4fa7562f03210"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "ae58dd23539c65b6d82c76b941c253b6a695e60d8704a75c83fa03e2a7cc7f99",
+      "initialHash": "ae58dd23539c65b6d82c76b941c253b6a695e60d8704a75c83fa03e2a7cc7f99"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "69174da6ff489adeb55672ae0b57d6ca0ad6ad9b000319cdf05650a14518795a",
+      "initialHash": "69174da6ff489adeb55672ae0b57d6ca0ad6ad9b000319cdf05650a14518795a"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "21fbc8ce4f7f0fb2e0fb287d5a97ae16f712583393e376ed593f2eb84e2b80f9",
+      "initialHash": "21fbc8ce4f7f0fb2e0fb287d5a97ae16f712583393e376ed593f2eb84e2b80f9"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.076Z",
+      "hash": "0e3bd6e9488e2005e03e18c68c7b7e3f494b9b5ebba09ae0e19766cba6e49675",
+      "initialHash": "0e3bd6e9488e2005e03e18c68c7b7e3f494b9b5ebba09ae0e19766cba6e49675"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.077Z",
+      "hash": "24d5d5fef7f922c6818d9116c584badeed7d734439d516cf93faf5dd842172b8",
+      "initialHash": "24d5d5fef7f922c6818d9116c584badeed7d734439d516cf93faf5dd842172b8"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "cc70b21b12abb6fec3b4768389a7e279432fab2e298d42b10262111b9afafe65",
+      "initialHash": "cc70b21b12abb6fec3b4768389a7e279432fab2e298d42b10262111b9afafe65"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "32de0d7117a89a12aa814d1ce51524c0e16b921f619e9c43fa2b26d3d1d05f69",
+      "initialHash": "32de0d7117a89a12aa814d1ce51524c0e16b921f619e9c43fa2b26d3d1d05f69"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "2e45332de0436a17698e2a54f624fec785268a963019a72b1cda514460a3e150",
+      "initialHash": "2e45332de0436a17698e2a54f624fec785268a963019a72b1cda514460a3e150"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "1b40f43337baba70c625f0ca38ee1a971530f862ae8685c670313a670ced8c62",
+      "initialHash": "1b40f43337baba70c625f0ca38ee1a971530f862ae8685c670313a670ced8c62"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "8f0459a1ebe9d59a9a5795d03d605365250565e76139cb1b0d3ac45266facb6e",
+      "initialHash": "8f0459a1ebe9d59a9a5795d03d605365250565e76139cb1b0d3ac45266facb6e"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "d10140de4b14d4e772a1fa5bcd160246e559b541308cf78828095a55c9d77db6",
+      "initialHash": "d10140de4b14d4e772a1fa5bcd160246e559b541308cf78828095a55c9d77db6"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "9fc2a29fcfca7a0d0a1297f925a1fd1a07cc64eb8a3e80e251452955e362ba05",
+      "initialHash": "9fc2a29fcfca7a0d0a1297f925a1fd1a07cc64eb8a3e80e251452955e362ba05"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.078Z",
+      "hash": "5851b3ba86add999c1aef59e4bb403c524c53cd8e78bf278fe3bdbec78657d30",
+      "initialHash": "5851b3ba86add999c1aef59e4bb403c524c53cd8e78bf278fe3bdbec78657d30"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.079Z",
+      "hash": "eab6055f47492c1f8df07cde83ded4941945d2b5487bb0dbbd04f1803355faff",
+      "initialHash": "eab6055f47492c1f8df07cde83ded4941945d2b5487bb0dbbd04f1803355faff"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.079Z",
+      "hash": "92253ff1df4da29b219e3f301e549941b7113ea30a670e189207ab01bd2a3711",
+      "initialHash": "92253ff1df4da29b219e3f301e549941b7113ea30a670e189207ab01bd2a3711"
+    },
+    "gradlew": {
+      "status": "scanned",
+      "updatedAt": "2026-12-02T20:09:15.080Z",
+      "hash": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89",
+      "initialHash": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89"
+    }
+  },
+  "bugLedger": [
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt|84-133|importContacts builds applyBatch batches containing up to ~40 contacts, but every data row is linked to its raw contact with withValueBackReference(RAW_CONTACT_ID, 0). Back reference 0 always resolves to the FIRST operation of the batch (the first contact's RawContacts insert), so the name/phone/email/company/note rows of every subsequent contact in the batch are attached to the first contact of that batch; those contacts are created as empty raw contacts and never appear in the address book, while the first contact of each batch accumulates the data of dozens of different people (multiple StructuredName rows, foreign phone numbers and emails).",
+      "bugId": "BUG-101",
+      "severity": "High",
+      "file": "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt",
+      "lines": "84-133",
+      "category": "data-integrity",
+      "claim": "importContacts builds applyBatch batches containing up to ~40 contacts, but every data row is linked to its raw contact with withValueBackReference(RAW_CONTACT_ID, 0). Back reference 0 always resolves to the FIRST operation of the batch (the first contact's RawContacts insert), so the name/phone/email/company/note rows of every subsequent contact in the batch are attached to the first contact of that batch; those contacts are created as empty raw contacts and never appear in the address book, while the first contact of each batch accumulates the data of dozens of different people (multiple StructuredName rows, foreign phone numbers and emails).",
+      "evidence": "ContentImporters.kt:84-87 adds the RawContacts insert to ops; lines 89-133 add data ops via dataOp(0, ...) for every contact; lines 176-189 dataOp builds .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, rawContactBackRef) with rawContactBackRef hardcoded to 0 at every call site; flush() at lines 75-80 calls applyBatch on the accumulated ops and is invoked only when ops.size >= 80 (line 136) and at the end, so one batch routinely contains many contacts. Android docs (ContactsContract.RawContacts batch pattern) require rawContactInsertIndex = ops.size() captured at each contact's insert and passed to its data rows; back reference 0 is valid only when the batch starts with that contact's insert. Verified against developer.android.com ContactsContract.RawContacts sample: 'withValueBackReference refers to the ContentProviderResult indexed by the second argument'.",
+      "runtimeTrigger": "Transfer any contacts JSON with >= 2 entries (e.g. 2 contacts in one transfer, or 200 contacts producing batches of up to ~40). On import, contact #2..N of each batch become empty raw contacts (invisible in the Contacts app) and all their data is written onto the first raw contact of the batch. Reproducible on every import; no crash, silent corruption of the address book.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:286-299 (consumePayload calls importContacts with peer-supplied JSON)",
+        "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt:425-445 (serializeContacts emits multi-contact arrays, so multi-contact batches are the normal case)"
+      ],
+      "confidenceScore": 93,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.244Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt|97-101|unregisterService() calls nsdManager.unregisterService(null). NsdManager identifies the registration to remove by the exact RegistrationListener instance passed to registerService (documented: 'This should be the listener object that was passed to registerService. It identifies the service that should be unregistered'), and null is not a valid listener (the API throws IllegalArgumentException on some SDK levels). The exception is swallowed by runCatching, so the mDNS service is never actually unregistered after stop(): the phone keeps advertising '_copia._tcp.' after the receive flow ends, and since registered is forced to false a later start() registers a second live service (the name-conflict retry at lines 83-85 renames it to 'name-1'), leaving phantom/duplicate entries in peer discovery.",
+      "bugId": "BUG-102",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+      "lines": "97-101",
+      "category": "resource-leak",
+      "claim": "unregisterService() calls nsdManager.unregisterService(null). NsdManager identifies the registration to remove by the exact RegistrationListener instance passed to registerService (documented: 'This should be the listener object that was passed to registerService. It identifies the service that should be unregistered'), and null is not a valid listener (the API throws IllegalArgumentException on some SDK levels). The exception is swallowed by runCatching, so the mDNS service is never actually unregistered after stop(): the phone keeps advertising '_copia._tcp.' after the receive flow ends, and since registered is forced to false a later start() registers a second live service (the name-conflict retry at lines 83-85 renames it to 'name-1'), leaving phantom/duplicate entries in peer discovery.",
+      "evidence": "NetworkDiscoveryManager.kt:97-101: 'private fun unregisterService() { if (!registered) return; runCatching { nsdManager.unregisterService(null) }; registered = false }'. The registering listener is an anonymous object created inside registerWithName (lines 67-95) and is never stored, so even a non-null unregister is impossible with the current code. Also registered is set true only in the async onServiceRegistered callback (line 80), so two start(advertise=true) calls before the callback each register a service that can never be unregistered. Verified against developer.android.com NsdManager reference: unregisterService(listener) requires 'the listener object that was passed to registerService'; passing an unregistered/null listener throws IllegalArgumentException on T SDK extension < 22.",
+      "runtimeTrigger": "Run a receive flow that registers the mDNS service via start(advertise=true, ...), then end it (stop() is called, e.g. on leaving the receive screen or finishing a transfer). The device continues to be advertised on the LAN: a sender on the same network still discovers the receiver and tries to connect to a dead endpoint. Starting a second receive flow re-registers while the old registration is live, producing duplicate/renamed service names ('Name-1') in the sender's peer list.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt:67-95 (registerWithName creates the listener that is later never retrievable)"
+      ],
+      "confidenceScore": 88,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.244Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt|115-121, 136-141, 164-169|Cancellation is correctly translated to TransferProtocol.TransferCancelledException only inside ConnectedSession.send/receive (lines 219-221 and 278-280 check cancelled.get()), but the connection phase ignores the cancelled flag entirely. When cancel() closes the active sockets (lines 47-51) while accept(), socket.connect() or the handshake is blocked: (a) accept() throws SocketException which is NOT caught (only SocketTimeoutException is, line 117) and escapes as a raw java.net.SocketException instead of any engine error type; (b) connect() failures are always rethrown as TransferException(peerUnreachable) (line 140) even when caused by the user's own cancel; (c) handshake read failures are wrapped as TransferException(handshakeFailed) (line 168) without checking cancelled. A user-initiated cancel during the up-to-60s waiting window or the handshake is therefore reported as a connection/handshake error instead of a cancellation.",
+      "bugId": "BUG-103",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+      "lines": "115-121, 136-141, 164-169",
+      "category": "error-handling",
+      "claim": "Cancellation is correctly translated to TransferProtocol.TransferCancelledException only inside ConnectedSession.send/receive (lines 219-221 and 278-280 check cancelled.get()), but the connection phase ignores the cancelled flag entirely. When cancel() closes the active sockets (lines 47-51) while accept(), socket.connect() or the handshake is blocked: (a) accept() throws SocketException which is NOT caught (only SocketTimeoutException is, line 117) and escapes as a raw java.net.SocketException instead of any engine error type; (b) connect() failures are always rethrown as TransferException(peerUnreachable) (line 140) even when caused by the user's own cancel; (c) handshake read failures are wrapped as TransferException(handshakeFailed) (line 168) without checking cancelled. A user-initiated cancel during the up-to-60s waiting window or the handshake is therefore reported as a connection/handshake error instead of a cancellation.",
+      "evidence": "TransferEngine.kt:115-122 accept() catch clause handles only SocketTimeoutException; cancel() at 47-51 closes activeServer/activeSocket and sets cancelled=true, but listenInternal/connectToHostInternal/establishSession never read cancelled; 137-140 catch (e: Exception) -> throw TransferException(peerUnreachable); 164-168 catch (e: Exception) -> throw TransferException(handshakeFailed). Contrast with 219-221/278-280 which do 'if (cancelled.get()) throw TransferProtocol.TransferCancelledException()', and with TransferProtocolTest.cancellation_abortsBothSides whose comment states a read failure with cancellation active 'becomes a cancellation (as in the real engine)'.",
+      "runtimeTrigger": "Start a receive (listen() blocks in server.accept() for up to 60s) and tap the cancel button while waiting: cancel() closes the ServerSocket, accept() throws SocketException('Socket closed'), which propagates raw out of listen() so the UI shows an unexpected connection failure instead of a clean cancel. Same on the sender: cancel during the 30s socket.connect produces 'peer unreachable', and cancel during the pairing-code handshake produces a handshake-failed error.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:219-221,278-280 (send/receive handle the same situation correctly)",
+        "app/src/test/java/com/vincenzo/copiadati/transfer/TransferProtocolTest.kt:cancellation_abortsBothSides (expected cancellation semantics)"
+      ],
+      "confidenceScore": 74,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.244Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt|107-114|mDNS resolve failures are silently discarded: onResolveFailed is an empty lambda and the service is never retried or re-queued. NsdManager.resolveService is a one-shot call per onServiceFound event and is known to fail transiently (e.g. error code 3 / GSLB failures); when it does, a perfectly valid receiver never appears in foundPeers and the sender's peer list stays empty with no error surfaced to the UI and no automatic retry, until the user manually triggers refresh() or the service is lost and re-announced.",
+      "bugId": "BUG-104",
+      "severity": "Low",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt",
+      "lines": "107-114",
+      "category": "error-handling",
+      "claim": "mDNS resolve failures are silently discarded: onResolveFailed is an empty lambda and the service is never retried or re-queued. NsdManager.resolveService is a one-shot call per onServiceFound event and is known to fail transiently (e.g. error code 3 / GSLB failures); when it does, a perfectly valid receiver never appears in foundPeers and the sender's peer list stays empty with no error surfaced to the UI and no automatic retry, until the user manually triggers refresh() or the service is lost and re-announced.",
+      "evidence": "NetworkDiscoveryManager.kt:107-114: onServiceFound -> nsdManager.resolveService(serviceInfo, object : NsdManager.ResolveListener { override fun onResolveFailed(serviceInfo: NsdServiceInfo, errorCode: Int) = Unit; ... }). Nothing records the failure, no retry is scheduled, and onServiceFound is not re-delivered by the framework for an already-found service, so the only recovery path is refresh()/discovery restart.",
+      "runtimeTrigger": "On a LAN where resolveService fails once for the receiver's announcement (transient NsdManager failure, documented flaky behavior on Android 10-14 devices), the sender's discovery screen remains empty indefinitely even though the receiver is advertising; only an explicit refresh rediscovers it.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt:53-58 (refresh() is the only recovery path)"
+      ],
+      "confidenceScore": 58,
+      "confidenceLabel": "low",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.244Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|753-773|On the Wi-Fi Direct path the pairing code is snapshotted (myCode) BEFORE engine.connect() runs, and engine.connect passes it to the handshake as a fixed string (TransferEngine.kt:68 lambda '{ pairingCode }'). engine.connect() includes a blocking accept() of up to 60 s (TransferEngine.kt:113-116) followed by a handshake with socket.soTimeout = 0 (TransferEngine.kt:154), i.e. an unbounded window. The expiry check at AppViewModel.kt:764-766 therefore only guards the instant the group forms, not the instant the code is validated: (a) a code that expires during the wait still completes the handshake, even though the UI countdown (ConnectScreen.kt:408-442) already shows it as expired and hides it; (b) tapping the regenerate button (regeneratePairingCode, AppViewModel.kt:283-285) during the wait does NOT invalidate the code: the handshake keeps validating the old snapshot, so a code the receiver explicitly replaced is still accepted, and a sender typing the newly displayed code is rejected with 'code invalid'. This contradicts the code's own guarantee in the comment at 760-763 ('a stale code can never complete the handshake'). The network fallback path avoids this by fetching the code via pairingCodeProvider at handshake time (AppViewModel.kt:688-691, TransferEngine.kt:123), confirming the intended semantics.",
+      "bugId": "BUG-501",
+      "severity": "High",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "753-773",
+      "category": "security",
+      "claim": "On the Wi-Fi Direct path the pairing code is snapshotted (myCode) BEFORE engine.connect() runs, and engine.connect passes it to the handshake as a fixed string (TransferEngine.kt:68 lambda '{ pairingCode }'). engine.connect() includes a blocking accept() of up to 60 s (TransferEngine.kt:113-116) followed by a handshake with socket.soTimeout = 0 (TransferEngine.kt:154), i.e. an unbounded window. The expiry check at AppViewModel.kt:764-766 therefore only guards the instant the group forms, not the instant the code is validated: (a) a code that expires during the wait still completes the handshake, even though the UI countdown (ConnectScreen.kt:408-442) already shows it as expired and hides it; (b) tapping the regenerate button (regeneratePairingCode, AppViewModel.kt:283-285) during the wait does NOT invalidate the code: the handshake keeps validating the old snapshot, so a code the receiver explicitly replaced is still accepted, and a sender typing the newly displayed code is rejected with 'code invalid'. This contradicts the code's own guarantee in the comment at 760-763 ('a stale code can never complete the handshake'). The network fallback path avoids this by fetching the code via pairingCodeProvider at handshake time (AppViewModel.kt:688-691, TransferEngine.kt:123), confirming the intended semantics.",
+      "evidence": "AppViewModel.kt:764-773: 'if (intent == TransferIntent.RECEIVE && receiveCodeExpired) generatePairingCode(); val myCode = when (intent) { SEND -> pairingCode; RECEIVE -> receiveCode }; val session = engine.connect(info, myDeviceName, intent, myCode)'. TransferEngine.kt:68: 'listenInternal(TransferProtocol.PORT, myName, myIntent) { pairingCode }' (fixed snapshot, invoked at handshake time via TransferEngine.kt:123 'pairingCodeProvider()' but returning the captured string). TransferEngine.kt:154 'socket.soTimeout = 0' so the handshake has no deadline. Contrast AppViewModel.kt:688-691 which re-evaluates 'if (receiveCodeExpired) generatePairingCode(); receiveCode' at handshake time. PAIRING_CODE_TTL_MS = 5*60_000 (AppViewModel.kt:1164) is the only expiry enforcement; it is never checked again inside the handshake (TransferProtocol.kt:140-143 compares equality only).",
+      "runtimeTrigger": "Receiver taps 'Ricevi' at T0 (code C, TTL expires T0+5:00). At T0+4:50 the sender opens the pairing dialog and enters C; the P2P group forms at T0+4:55 (receiveCodeExpired false, no regeneration) and the receiver blocks in accept(). At T0+5:30 (or hours later: the handshake socket has no timeout) the sender connects and completes the handshake with C: it matches the T0 snapshot and the transfer starts even though the UI has shown the code as expired since T0+5:00. Variant: at T0+4:56 the receiver taps 'generate new code' (now showing C2); a sender entering C2 is rejected ('code invalid'), while a sender holding the replaced code C is still accepted.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:60-75,123,146-155 (fixed-code lambda, provider evaluated only at handshake, soTimeout=0)",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt:405-442 (countdown marks code expired and hides it while the handshake would still accept it)"
+      ],
+      "confidenceScore": 78,
+      "confidenceLabel": "high",
+      "stride": "Spoofing",
+      "cwe": "CWE-613",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.167Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|661-675|updatePeers() unconditionally overwrites discoveryError on every discovery callback: 'discoveryError = if (merged.isEmpty() && !isConnecting) strings.noDevicesFound else null'. Connection and handshake errors set by the connect flows (startNetworkReceive 702-709, connectNetworkPeer 736-745, onGroupFormed 792-797) and by the Wi-Fi listener (onError 626) share the same single state field, so any subsequent peers update erases them (peer list non-empty -> null) or replaces them with a misleading 'no devices found' (peer list empty). Discovery keeps running throughout ConnectSend/ConnectReceive: the P2P discovery loop re-fires every 8 s (WifiDirectManager.kt:57-63, DISCOVERY_INTERVAL_MS=8000 -> discoverOnce -> requestPeers -> onPeersChanged -> updatePeers at 612/651) and mDNS resolves fire onPeersChanged too. The ConnectScreen error banner (ConnectScreen.kt:187-195, 484-487) is the only failure surface, so a failed connection silently disappears from the UI within seconds and the user gets no indication the code was wrong or the peer unreachable.",
+      "bugId": "BUG-502",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "661-675",
+      "category": "error-handling",
+      "claim": "updatePeers() unconditionally overwrites discoveryError on every discovery callback: 'discoveryError = if (merged.isEmpty() && !isConnecting) strings.noDevicesFound else null'. Connection and handshake errors set by the connect flows (startNetworkReceive 702-709, connectNetworkPeer 736-745, onGroupFormed 792-797) and by the Wi-Fi listener (onError 626) share the same single state field, so any subsequent peers update erases them (peer list non-empty -> null) or replaces them with a misleading 'no devices found' (peer list empty). Discovery keeps running throughout ConnectSend/ConnectReceive: the P2P discovery loop re-fires every 8 s (WifiDirectManager.kt:57-63, DISCOVERY_INTERVAL_MS=8000 -> discoverOnce -> requestPeers -> onPeersChanged -> updatePeers at 612/651) and mDNS resolves fire onPeersChanged too. The ConnectScreen error banner (ConnectScreen.kt:187-195, 484-487) is the only failure surface, so a failed connection silently disappears from the UI within seconds and the user gets no indication the code was wrong or the peer unreachable.",
+      "evidence": "AppViewModel.kt:661-675: 'private fun updatePeers() { ...; peers = merged; discoveryError = if (merged.isEmpty() && !isConnecting) { strings.noDevicesFound } else { null } }'. Error setters that are clobbered: 702-709 (listen/handshake failures on ConnectReceive), 736-745 (connectToHost failures on ConnectSend), 792-797 (P2P handshake failures), 626 (WifiDirectManager.onError). Callbacks invoking updatePeers while those errors are displayed: 612 (onPeersChanged from P2P, driven by the 8 s discovery loop), 633/638 (onWifiDirectUnavailable/Unsupported), 651 (onPeersChanged from mDNS). No separate error slot or timestamp protects the connect-flow errors.",
+      "runtimeTrigger": "Sender taps a peer and enters a wrong code: the handshake fails and the banner shows the 'code invalid' error (discoveryError set while screen == Screen.ConnectSend). Within 0-8 s a WIFI_P2P_PEERS_CHANGED_ACTION broadcast or an mDNS onPeersChanged fires, updatePeers() runs with a non-empty merged list and sets discoveryError = null: the banner disappears and the Connect screen looks idle. With an empty peer list the real error is instead replaced by 'no devices found', misattributing the failure to discovery.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt:57-63,155-170 (8 s discovery loop triggering onPeersChanged repeatedly)",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt:187-195,484-487 (discoveryError banner is the only error surface)"
+      ],
+      "confidenceScore": 85,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|682-712|The receive flow arms exactly one engine.listen() (one-shot ServerSocket: accept one connection, TransferEngine.kt:106-124) and never re-arms it or reflects its death in the UI. Whenever listen() ends without a session - the 60 s accept timeout (TransferException(noPeerConnected), TransferEngine.kt:113-118), a pairing-code mismatch, or any handshake/socket error - the coroutine sets discoveryError and terminates, but the UI stays on Screen.ConnectReceive showing the 'Listening' pulse, the code and the QR (ConnectScreen.kt ReceiveConnectContent) with only a Cancel button (ConnectScreen.kt:490-493). startNetworkReceive() is invoked solely from startWifi() (line 640 -> 682), reachable only via startSend()/startReceive(), so the only recovery is leaving the screen with goHome(). While in this zombie state any sender that connects gets connection-refused (sender sees 'peer unreachable'), even though the receiver's screen still advertises a valid-looking code; per BUG-102 the mDNS service also keeps advertising, so the receiver stays discoverable but is dead.",
+      "bugId": "BUG-503",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "682-712",
+      "category": "logic",
+      "claim": "The receive flow arms exactly one engine.listen() (one-shot ServerSocket: accept one connection, TransferEngine.kt:106-124) and never re-arms it or reflects its death in the UI. Whenever listen() ends without a session - the 60 s accept timeout (TransferException(noPeerConnected), TransferEngine.kt:113-118), a pairing-code mismatch, or any handshake/socket error - the coroutine sets discoveryError and terminates, but the UI stays on Screen.ConnectReceive showing the 'Listening' pulse, the code and the QR (ConnectScreen.kt ReceiveConnectContent) with only a Cancel button (ConnectScreen.kt:490-493). startNetworkReceive() is invoked solely from startWifi() (line 640 -> 682), reachable only via startSend()/startReceive(), so the only recovery is leaving the screen with goHome(). While in this zombie state any sender that connects gets connection-refused (sender sees 'peer unreachable'), even though the receiver's screen still advertises a valid-looking code; per BUG-102 the mDNS service also keeps advertising, so the receiver stays discoverable but is dead.",
+      "evidence": "AppViewModel.kt:682-712: single 'val session = engine.listen(...)' inside one viewModelScope.launch; catch blocks only assign discoveryError and the launch ends; no retry/relaunch exists (grep: startNetworkReceive called only at line 640 inside startWifi). TransferEngine.kt:113-118: 'server.soTimeout = 60_000; server.accept() ... catch (e: SocketTimeoutException) { throw TransferException(strings().noPeerConnected) }' and the finally block closes the ServerSocket, so after any failure nothing is bound to NETWORK_PORT. ConnectScreen.kt ReceiveConnectContent always renders the listening UI and pairing code from vm.receiveCode with no 'failed/retry' state (only discoveryError banner + Cancel -> vm.goHome()).",
+      "runtimeTrigger": "Receiver enters receive mode and no sender connects within 61 s: engine.listen throws noPeerConnected, the banner shows 'no peer connected', yet the screen still shows 'Listening' with the code/QR. A sender that arrives at minute 2 and correctly types the displayed code gets 'peer unreachable' (connection refused). Same dead-end after a single wrong-code attempt by a sender: the handshake fails, the listener is gone, and every later attempt is refused until the receiver backs out to Home and restarts the receive flow.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:106-124 (one-shot accept, ServerSocket closed in finally)",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt:398-493 (receive UI always shows listening state, no retry action)"
+      ],
+      "confidenceScore": 82,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|927-941|buildSelectedMediaItems() trusts MediaStore's cached sizeBytes whenever it is > 0 ('val size = if (media.sizeBytes > 0) media.sizeBytes else mediaActualSize(media)', line 933) and declares it as the item's exact protocol size. The wire format frames every item by this declared size (TransferProtocol.kt sendItems writes sizeBytes and copyWithCancellation copies exactly that many bytes; the receiver's PayloadInputStream consumes exactly size bytes). If the real stream is longer than the stale MediaStore size (file still being finalized by the camera, replaced/edited after the media scan, cloud-backed media fetched with different content), copyWithCancellation stops at the declared count and closes the stream, so the receiver saves a silently truncated file and the transfer reports success. If the real stream is shorter, copyWithCancellation throws streamEndedEarly and the ENTIRE transfer aborts mid-list (all later items never sent, no resume). mediaActualSize is only consulted when sizeBytes <= 0 (and withRealSizes already fixed zeros at browse time), so neither case is guarded at send time even though the surrounding comment acknowledges 'the protocol needs an exact size'.",
+      "bugId": "BUG-504",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "927-941",
+      "category": "data-integrity",
+      "claim": "buildSelectedMediaItems() trusts MediaStore's cached sizeBytes whenever it is > 0 ('val size = if (media.sizeBytes > 0) media.sizeBytes else mediaActualSize(media)', line 933) and declares it as the item's exact protocol size. The wire format frames every item by this declared size (TransferProtocol.kt sendItems writes sizeBytes and copyWithCancellation copies exactly that many bytes; the receiver's PayloadInputStream consumes exactly size bytes). If the real stream is longer than the stale MediaStore size (file still being finalized by the camera, replaced/edited after the media scan, cloud-backed media fetched with different content), copyWithCancellation stops at the declared count and closes the stream, so the receiver saves a silently truncated file and the transfer reports success. If the real stream is shorter, copyWithCancellation throws streamEndedEarly and the ENTIRE transfer aborts mid-list (all later items never sent, no resume). mediaActualSize is only consulted when sizeBytes <= 0 (and withRealSizes already fixed zeros at browse time), so neither case is guarded at send time even though the surrounding comment acknowledges 'the protocol needs an exact size'.",
+      "evidence": "AppViewModel.kt:927-941 buildSelectedMediaItems: size = media.sizeBytes when > 0; TransferItem(sizeBytes = size, openStream = contentResolver.openInputStream(media.uri)). TransferProtocol.kt: copyWithCancellation 'while (copied < total) { ... val n = input.read(...); if (n < 0) throw IOException(strings.streamEndedEarly) ... }' (total = declared size) and 'item.openStream().use { stream -> copyWithCancellation(... total = item.sizeBytes ...) }' discards any excess bytes on close. Receiver side TransferProtocol.kt PayloadInputStream caps reads at the declared size and drain() empties only the declared remainder, so excess bytes never reach the file and nothing detects the mismatch. The TransferItem for contacts/SMS/calls uses bytes.size computed at build time (consistent), showing the media path is the only one relying on a cached external value.",
+      "runtimeTrigger": "Select a video whose MediaStore row reports SIZE=10 MB while the finalized file on disk is 12 MB (common right after recording while the scanner still holds the old size, or after the file is re-edited). The sender streams the 12 MB file but declares 10 MB: only the first 10 MB are written on the wire, the receiver saves a 10 MB truncated video, onItemCompleted fires normally and the summary reports success - silent corruption with no error. Inverse case: file shrank to 8 MB after the scan -> the sender throws streamEndedEarly at item N and every remaining selected item is lost for that transfer.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt:170-190 (header writes sizeBytes), 300-335 (copyWithCancellation copies exactly total, throws streamEndedEarly on short stream)",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt:213-280 (PayloadInputStream bounds reads to declared size; drain() cannot detect excess)"
+      ],
+      "confidenceScore": 62,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|682-700, 753-788|The receive side can establish two sessions concurrently and the state machine does not guard against it. startWifi() arms BOTH transports at once: the network fallback listener (startNetworkReceive -> engine.listen on NETWORK_PORT, lines 642-658, 682-712) and the Wi-Fi Direct path (onConnectionInfo -> onGroupFormed -> engine.connect, lines 753-788). In addition, WIFI_P2P_CONNECTION_CHANGED_ACTION with groupFormed=true can be delivered more than once (WifiDirectManager.kt:75-82), each delivery launching another engine.connect handshake. There is no 'session already active' check: each completion does 'currentSession = session' (697, 733, 778) without closing the previous session (socket/stream leak), sets screen = Screen.Transfer and launches startReceiving() (700, 788, 803-833) again. Two concurrent receives then interleave onProgress writes to transferState (line 1130-1141, no guard) and import contacts/SMS/calls/media concurrently through ContentImporters into the same contacts provider/Room/MediaStore. The duplicate engine.connect on the P2P path additionally makes the second ServerSocket(TransferProtocol.PORT) bind throw, whose catch (792-797) sets a spurious 'connection failed' discoveryError while the first connection is healthy.",
+      "bugId": "BUG-505",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "682-700, 753-788",
+      "category": "concurrency",
+      "claim": "The receive side can establish two sessions concurrently and the state machine does not guard against it. startWifi() arms BOTH transports at once: the network fallback listener (startNetworkReceive -> engine.listen on NETWORK_PORT, lines 642-658, 682-712) and the Wi-Fi Direct path (onConnectionInfo -> onGroupFormed -> engine.connect, lines 753-788). In addition, WIFI_P2P_CONNECTION_CHANGED_ACTION with groupFormed=true can be delivered more than once (WifiDirectManager.kt:75-82), each delivery launching another engine.connect handshake. There is no 'session already active' check: each completion does 'currentSession = session' (697, 733, 778) without closing the previous session (socket/stream leak), sets screen = Screen.Transfer and launches startReceiving() (700, 788, 803-833) again. Two concurrent receives then interleave onProgress writes to transferState (line 1130-1141, no guard) and import contacts/SMS/calls/media concurrently through ContentImporters into the same contacts provider/Room/MediaStore. The duplicate engine.connect on the P2P path additionally makes the second ServerSocket(TransferProtocol.PORT) bind throw, whose catch (792-797) sets a spurious 'connection failed' discoveryError while the first connection is healthy.",
+      "evidence": "AppViewModel.kt:642-658 (network.start + startNetworkReceive called unconditionally for RECEIVE, in parallel with the WifiDirectManager listener at lines 642-658), 682-712 and 753-788 (both paths write currentSession and call startReceiving with no mutual exclusion or null-check), 773 'val session = engine.connect(...)' launched per onConnectionInfo delivery. WifiDirectManager.kt:75-82: every WIFI_P2P_CONNECTION_CHANGED_ACTION with groupFormed fires onConnectionInfo. TransferEngine.kt:178-182 ConnectedSession doc: 'Not thread-safe: use one sender/receiver at a time' - two startReceiving coroutines violate this contract; TransferEngine.kt:47-51 cancel() closes only activeSocket/activeServer (the latest), not the orphaned session.",
+      "runtimeTrigger": "Receiver is in receive mode with the code on screen (family scenario). Sender A connects via the LAN fallback (TCP to NETWORK_PORT) and the transfer starts; Sender B enters the same on-screen code over Wi-Fi Direct, the P2P group forms, onGroupFormed completes a second handshake and startReceiving(B) runs alongside receive(A): the progress screen flickers between the two transfers and both write to the contacts/SMS stores concurrently. Even with one sender, a second WIFI_P2P_CONNECTION_CHANGED_ACTION during formation launches a duplicate engine.connect that fails on the PORT bind and paints a false 'connection failed' error on the receive screen.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt:66-84 (onConnectionInfo fired per connection-changed broadcast)",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:106-124,178-182 (one-shot server accept; ConnectedSession not thread-safe)"
+      ],
+      "confidenceScore": 60,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|288-297, 595-627|connectToPeer() sets isConnecting = true before invoking wifi.connectTo(peer) (P2P path) and the flag is cleared only by onConnectionInfo (615-617), onError (626-628), startWifi (603) or resetConnectionState (1153). WifiDirectManager.connectTo reports only the outcome of the connect REQUEST (WifiDirectManager.kt:189-203: onSuccess means 'request queued', not 'connected'; onFailure -> onError). When the request succeeds but the group never forms (peer out of range, peer silently declines, failed group negotiation), WIFI_P2P_CONNECTION_CHANGED_ACTION either never arrives with groupFormed=true or arrives with groupFormed=false and is ignored (WifiDirectManager.kt:78-82 'if (info != null && info.groupFormed)'), so no callback ever clears isConnecting. There is no timeout anywhere in AppViewModel or WifiDirectManager (the 30/60 s timeouts live only in TransferEngine). While isConnecting is true, ConnectScreen replaces the whole peer list with a 'Connecting / verifying code' spinner that has no cancel button (ConnectScreen.kt:198-226), and updatePeers() suppresses error display ('!isConnecting', line 670), so the send flow is wedged until the user backs out to Home.",
+      "bugId": "BUG-506",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "288-297, 595-627",
+      "category": "error-handling",
+      "claim": "connectToPeer() sets isConnecting = true before invoking wifi.connectTo(peer) (P2P path) and the flag is cleared only by onConnectionInfo (615-617), onError (626-628), startWifi (603) or resetConnectionState (1153). WifiDirectManager.connectTo reports only the outcome of the connect REQUEST (WifiDirectManager.kt:189-203: onSuccess means 'request queued', not 'connected'; onFailure -> onError). When the request succeeds but the group never forms (peer out of range, peer silently declines, failed group negotiation), WIFI_P2P_CONNECTION_CHANGED_ACTION either never arrives with groupFormed=true or arrives with groupFormed=false and is ignored (WifiDirectManager.kt:78-82 'if (info != null && info.groupFormed)'), so no callback ever clears isConnecting. There is no timeout anywhere in AppViewModel or WifiDirectManager (the 30/60 s timeouts live only in TransferEngine). While isConnecting is true, ConnectScreen replaces the whole peer list with a 'Connecting / verifying code' spinner that has no cancel button (ConnectScreen.kt:198-226), and updatePeers() suppresses error display ('!isConnecting', line 670), so the send flow is wedged until the user backs out to Home.",
+      "evidence": "AppViewModel.kt:288-297: 'if (code.length != 6) return; isConnecting = true; ... if (peer.port > 0) { connectNetworkPeer(peer, code) } else { wifi.connectTo(peer) }' - only the network branch has a finally { isConnecting = false } (line 748). WifiDirectManager.kt:189-203 connectTo ActionListener: 'override fun onSuccess() = Unit'. WifiDirectManager.kt:78-82: connection-changed broadcasts with groupFormed=false produce no listener callback. ConnectScreen.kt:198-226: 'vm.isConnecting -> { ... CircularProgressIndicator ... t.connecting ... t.verifyingCode ... }' rendered instead of the peer list, with no cancel/timeout action.",
+      "runtimeTrigger": "Sender selects a Wi-Fi Direct peer that goes out of range (or declines the connection) right after tapping Connect: WifiP2pManager.connect returns onSuccess, no group forms, and the Connect screen shows the 'Connecting / verifying code' spinner indefinitely with the peer list hidden and no way to cancel or retry short of backing out to Home via the header back button.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt:189-203 (connectTo reports only request acceptance), 66-84 (connection-changed handler ignores groupFormed=false)",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt:198-226 (spinner UI without cancel while isConnecting)"
+      ],
+      "confidenceScore": 68,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt|346-366|chooseUsbDirection() launches an unguarded IO coroutine that writes usbFiles/stats/selectError/selected when it finishes; the results are never checked against the direction (or any generation counter) that is still current. Tapping PULL and then PUSH (or re-tapping directions) leaves two enumerations racing: usb.enumerateMedia() (MTP walk, slow) and mediaStatsFromDevice() (MediaStore counts, fast). The slow stale coroutine wins last-writer-takes-all and overwrites stats and selected with data for the OTHER direction while usbDirection points at the newly chosen one. The author guards exactly this class of race in selectScope() with 'if (currentScope == scope)' before assigning, but chooseUsbDirection has no equivalent guard. Consequence: UsbSelectScreen shows counts/bytes of the other phone (PULL stats while in PUSH mode) and preselects categories accordingly; startUsbTransfer then uses that stale selected set (runUsbPull also reads the stale usbFiles list).",
+      "bugId": "BUG-507",
+      "severity": "Low",
+      "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+      "lines": "346-366",
+      "category": "concurrency",
+      "claim": "chooseUsbDirection() launches an unguarded IO coroutine that writes usbFiles/stats/selectError/selected when it finishes; the results are never checked against the direction (or any generation counter) that is still current. Tapping PULL and then PUSH (or re-tapping directions) leaves two enumerations racing: usb.enumerateMedia() (MTP walk, slow) and mediaStatsFromDevice() (MediaStore counts, fast). The slow stale coroutine wins last-writer-takes-all and overwrites stats and selected with data for the OTHER direction while usbDirection points at the newly chosen one. The author guards exactly this class of race in selectScope() with 'if (currentScope == scope)' before assigning, but chooseUsbDirection has no equivalent guard. Consequence: UsbSelectScreen shows counts/bytes of the other phone (PULL stats while in PUSH mode) and preselects categories accordingly; startUsbTransfer then uses that stale selected set (runUsbPull also reads the stale usbFiles list).",
+      "evidence": "AppViewModel.kt:346-366: 'fun chooseUsbDirection(direction: UsbDirection) { usbDirection = direction; ... viewModelScope.launch(Dispatchers.IO) { try { if (direction == UsbDirection.PULL) { usbFiles = usb.enumerateMedia(); stats = ... } else { stats = mediaStatsFromDevice() }; selected = stats.filterValues { it.count > 0 }.keys } catch ... } }' - no check that usbDirection is still 'direction' before assigning. Contrast AppViewModel.kt:437-475 selectScope which guards every assignment with 'if (currentScope == scope)'. runUsbPull at line 1026 uses the shared 'usbFiles' field captured from whichever enumeration finished last.",
+      "runtimeTrigger": "On the USB connect screen the user taps 'PULL' (starts a slow MTP enumeration of the connected phone), immediately navigates back and taps 'PUSH'. The PUSH stats load instantly and the screen shows local media; seconds later the PULL enumeration completes and overwrites stats/selected (and usbFiles) with the connected phone's file list while usbDirection == PUSH, so the selection screen shows the wrong device's counts and startUsbTransfer copies the wrong category set (or reports 'no files to send').",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:437-475 (selectScope shows the intended stale-result guard pattern missing in chooseUsbDirection)",
+        "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt (renders vm.stats/vm.selected for the current direction)"
+      ],
+      "confidenceScore": 65,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.172Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt|63-127|The pairing handshake provides no mutual authentication: the server reads the client's pairing code first and only then sends its own code, so a malicious peer simply echoes back the code it just received and the client's check (peerCode == myCode) always passes. The code also travels in cleartext, so any listener on an open/shared Wi-Fi network obtains it too.",
+      "bugId": "BUG-701",
+      "severity": "High",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "lines": "63-127",
+      "category": "security",
+      "claim": "The pairing handshake provides no mutual authentication: the server reads the client's pairing code first and only then sends its own code, so a malicious peer simply echoes back the code it just received and the client's check (peerCode == myCode) always passes. The code also travels in cleartext, so any listener on an open/shared Wi-Fi network obtains it too.",
+      "evidence": "TransferProtocol.kt:70-91 serverHandshake reads peerCode (readUTF) before output.writeUTF(myCode); TransferProtocol.kt:112-125 clientHandshake sends myCode first (writeUTF) then compares the echoed peerCode with codeMismatch(myCode, peerCode). TransferEngine.kt:135-136 client connects to any discovered host/port.",
+      "runtimeTrigger": "Attacker on the same LAN registers an mDNS service (_copia._tcp.) or shows up in the Wi-Fi Direct peer list; the user taps that peer and types the six-digit code shown on the real receiver. The attacker's server replies with the same code it just read; the client accepts the session and streams the selected files to the attacker.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:149-171",
+        "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt:107-122"
+      ],
+      "confidenceScore": 78,
+      "confidenceLabel": "medium",
+      "stride": "Spoofing",
+      "cwe": "CWE-287",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.305Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt|224-245, 285-297|A truncated payload is accepted as a completed item: PayloadInputStream returns EOF (-1) while remaining > 0 when the socket closes early, drain() just breaks on n < 0 without error, and onItemCompleted is then called. The receive sink (ContentImporters.saveMedia) finalizes the MediaStore entry (IS_PENDING=0), so a partial file is saved and logged as complete.",
+      "bugId": "BUG-702",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "lines": "224-245, 285-297",
+      "category": "data-integrity",
+      "claim": "A truncated payload is accepted as a completed item: PayloadInputStream returns EOF (-1) while remaining > 0 when the socket closes early, drain() just breaks on n < 0 without error, and onItemCompleted is then called. The receive sink (ContentImporters.saveMedia) finalizes the MediaStore entry (IS_PENDING=0), so a partial file is saved and logged as complete.",
+      "evidence": "TransferProtocol.kt:285-297 PayloadInputStream.read returns -1 when input.read() hits EOF even with remaining > 0; drain() (lines 240-248) breaks on n < 0 instead of failing; receiveItems calls payloadInput.drain() then onItemCompleted(header) (lines 232-237). ContentImporters.kt:53-63 copyTo + IS_PENDING=0 finalizes whatever bytes arrived.",
+      "runtimeTrigger": "Sender crashes, the phone is unplugged, or Wi-Fi Direct drops in the middle of a large file: the receiver saves the partial file, marks the item complete in the log, and only the next header read (EOF) fails the overall transfer.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt:28-67"
+      ],
+      "confidenceScore": 85,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.306Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt|70-73, 112-117, 197-202|Handshake reads and the final ack read block forever on a silent peer: the socket is configured with soTimeout = 0 (infinite), so readUTF() hangs indefinitely when the other side accepts the connection but never sends data or the ack. The transfer coroutine stays stuck until the user stops it (which closes the socket) or the TCP connection dies.",
+      "bugId": "BUG-703",
+      "severity": "Medium",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "lines": "70-73, 112-117, 197-202",
+      "category": "error-handling",
+      "claim": "Handshake reads and the final ack read block forever on a silent peer: the socket is configured with soTimeout = 0 (infinite), so readUTF() hangs indefinitely when the other side accepts the connection but never sends data or the ack. The transfer coroutine stays stuck until the user stops it (which closes the socket) or the TCP connection dies.",
+      "evidence": "TransferProtocol.kt:70-73 serverHandshake readUTF calls, :112-117 clientHandshake readUTF, :197-202 sendItems waits for the ack with input.readUTF() inside runCatching (which cannot unblock a blocking read). TransferEngine.kt:154 socket.soTimeout = 0.",
+      "runtimeTrigger": "Connect to a buggy or malicious peer that accepts the TCP connection and never writes: the UI stays on the connecting/transfer screen indefinitely with no timeout-based error.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:149-156"
+      ],
+      "confidenceScore": 80,
+      "confidenceLabel": "high",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.306Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt|216-219|The item count read from the wire is not validated: a negative count makes the for-loop run zero times, after which the receiver sends the CD1-DONE ack and receiveItems returns normally, so a transfer of nothing is reported as successful.",
+      "bugId": "BUG-704",
+      "severity": "Low",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "lines": "216-219",
+      "category": "logic",
+      "claim": "The item count read from the wire is not validated: a negative count makes the for-loop run zero times, after which the receiver sends the CD1-DONE ack and receiveItems returns normally, so a transfer of nothing is reported as successful.",
+      "evidence": "TransferProtocol.kt:218 val count = input.readInt() (no bounds check); :219 for (i in 0 until count) is empty for count < 0; :243-247 the ack is sent unconditionally and no error is raised.",
+      "runtimeTrigger": "A peer sends any negative int as the item count; the receiving app completes the transfer with zero items and shows a success state.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt:152"
+      ],
+      "confidenceScore": 70,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.306Z"
+    },
+    {
+      "key": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt|72, 121|TransferIntent.valueOf(input.readUTF()) throws IllegalArgumentException on a malformed intent string; TransferEngine maps any handshake exception to TransferException(e.message), so the raw English JVM message (e.g. 'No enum constant ...TransferIntent.XYZ') is shown to the user instead of the localized handshakeFailed string.",
+      "bugId": "BUG-705",
+      "severity": "Low",
+      "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt",
+      "lines": "72, 121",
+      "category": "error-handling",
+      "claim": "TransferIntent.valueOf(input.readUTF()) throws IllegalArgumentException on a malformed intent string; TransferEngine maps any handshake exception to TransferException(e.message), so the raw English JVM message (e.g. 'No enum constant ...TransferIntent.XYZ') is shown to the user instead of the localized handshakeFailed string.",
+      "evidence": "TransferProtocol.kt:72 and :121 TransferIntent.valueOf(...); TransferEngine.kt:164-168 catch (e: Exception) -> throw TransferException(e.message ?: strings().handshakeFailed); L10n.handshakeFailed exists but is only used when e.message is null.",
+      "runtimeTrigger": "A peer completes the greeting with a non-enum intent value; the receiving/sending app shows the raw exception text in the error UI.",
+      "crossReferences": [
+        "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:164-168"
+      ],
+      "confidenceScore": 75,
+      "confidenceLabel": "medium",
+      "stride": "N/A",
+      "cwe": "N/A",
+      "status": "open",
+      "source": "extended",
+      "updatedAt": "2026-12-02T18:24:11.306Z"
+    }
+  ],
+  "hashCache": {
+    "app/src/main/java/com/vincenzo/copiadati/MainActivity.kt": {
+      "hash": "b985aad921e084283567d2ffa6131b15088a8eb11e4963948ae68b20578af042",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.073Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt": {
+      "hash": "c08b8d8a630c479c4286261a6bcfd868252b2d83ebdfc8397ede50fdb2fed23e",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.074Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ContentRepositories.kt": {
+      "hash": "589b4a0324cf130b17f8eb6bd6cd61f53682652525e39eaecbbf083ab1906cf3",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.074Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/ReceivedDatabase.kt": {
+      "hash": "d77e69df42e615fa95ce1e4adb6431622bdbc47bf7f60ef7bdcba9a62354da58",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.075Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/data/TransferModels.kt": {
+      "hash": "23fdaa440ad2015fb91f2d66fad15a3cfbcab91c00cd814184d80b7205b09dbc",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.075Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/NetworkDiscoveryManager.kt": {
+      "hash": "e49f8530f782f88c6226d697dbe7f560502afbcee34d4f36fbe0c7cd26e24936",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.075Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt": {
+      "hash": "9000b5f0fc38b76f3f7cc6bb9c2707e970b5e2395755138d334be4f90b86d5a4",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.075Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt": {
+      "hash": "0abebdde8c01f8448d7b4f0b385d946a427ee323be11d31805571b98a616ccc8",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.075Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/UsbHostManager.kt": {
+      "hash": "2c47cc3df321431b1cb43e429f28cd1e5fcc413059887786b6b6e38d47e593af",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/transfer/WifiDirectManager.kt": {
+      "hash": "d8a309631c74a125a2445de7d7e869f351dbf8c283a86428ef99552d1256e2fd",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt": {
+      "hash": "c66ab356e711cc6e620e9984819d4a9bd66a4333904ebb4c82e4fa7562f03210",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/Components.kt": {
+      "hash": "ae58dd23539c65b6d82c76b941c253b6a695e60d8704a75c83fa03e2a7cc7f99",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/Format.kt": {
+      "hash": "69174da6ff489adeb55672ae0b57d6ca0ad6ad9b000319cdf05650a14518795a",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/L10n.kt": {
+      "hash": "21fbc8ce4f7f0fb2e0fb287d5a97ae16f712583393e376ed593f2eb84e2b80f9",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/QrCode.kt": {
+      "hash": "0e3bd6e9488e2005e03e18c68c7b7e3f494b9b5ebba09ae0e19766cba6e49675",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.076Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/ThumbnailLoader.kt": {
+      "hash": "24d5d5fef7f922c6818d9116c584badeed7d734439d516cf93faf5dd842172b8",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.077Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ConnectScreen.kt": {
+      "hash": "cc70b21b12abb6fec3b4768389a7e279432fab2e298d42b10262111b9afafe65",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/HomeScreen.kt": {
+      "hash": "32de0d7117a89a12aa814d1ce51524c0e16b921f619e9c43fa2b26d3d1d05f69",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/ReceivedScreen.kt": {
+      "hash": "2e45332de0436a17698e2a54f624fec785268a963019a72b1cda514460a3e150",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/SelectContentScreen.kt": {
+      "hash": "1b40f43337baba70c625f0ca38ee1a971530f862ae8685c670313a670ced8c62",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/TransferScreen.kt": {
+      "hash": "8f0459a1ebe9d59a9a5795d03d605365250565e76139cb1b0d3ac45266facb6e",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbConnectScreen.kt": {
+      "hash": "d10140de4b14d4e772a1fa5bcd160246e559b541308cf78828095a55c9d77db6",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/screens/UsbSelectScreen.kt": {
+      "hash": "9fc2a29fcfca7a0d0a1297f925a1fd1a07cc64eb8a3e80e251452955e362ba05",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Color.kt": {
+      "hash": "5851b3ba86add999c1aef59e4bb403c524c53cd8e78bf278fe3bdbec78657d30",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.078Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Theme.kt": {
+      "hash": "eab6055f47492c1f8df07cde83ded4941945d2b5487bb0dbbd04f1803355faff",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.079Z"
+    },
+    "app/src/main/java/com/vincenzo/copiadati/ui/theme/Type.kt": {
+      "hash": "92253ff1df4da29b219e3f301e549941b7113ea30a670e189207ab01bd2a3711",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.079Z"
+    },
+    "gradlew": {
+      "hash": "3238afb2aed5cb16eb7d6718077e7138059108f007b54179e9cc157c5a6e0e89",
+      "status": "scanned",
+      "scannedAt": "2026-12-02T20:09:15.080Z"
+    }
+  },
+  "factCards": {},
+  "consistency": {
+    "checkedAt": null,
+    "conflicts": []
+  },
+  "fixPlan": null
+}

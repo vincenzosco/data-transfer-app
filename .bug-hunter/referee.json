@@ -1,0 +1,222 @@
+[
+  {
+    "bugId": "BUG-101",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Critical",
+    "confidenceScore": 93,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read ContentImporters.kt:70-137 and 172-189 myself. importContacts appends one RawContacts insert per contact into a shared ops list, but every data row is built via dataOp(0, ...) and dataOp hardcodes .withValueBackReference(ContactsContract.Data.RAW_CONTACT_ID, rawContactBackRef) with that constant 0. Per the ContactsContract batch contract a back reference resolves to the ContentProviderResult of the operation at that index in the SAME applyBatch, i.e. results[0] = the batch's FIRST RawContacts insert (the official sample captures rawContactInsertIndex = ops.size() immediately before each contact's insert and passes it to that contact's rows). flush() runs only when ops.size >= 80 (line 136) and at the end, so one batch routinely holds ~10-16 contacts (e.g. name + 2 phones + 1 email = 5 ops). Therefore contacts #2..N of every batch are created as empty raw contacts (invisible in the Contacts app) and all their StructuredName/Phone/Email/Organization/Note rows land on the first raw contact, which accumulates dozens of foreign names, numbers and emails. Trigger (traced): any import of >= 2 contacts in one transfer - the normal case, since ContentRepositories.serializeContacts (lines ~425-445) emits multi-contact arrays. Silent, 100% reproducible corruption of the address book in the app's core feature path with no error raised. Severity upgraded from the reported High: this is data corruption during normal operation, matching the Critical criterion. Non-security (data-integrity) finding, so no CVSS enrichment required.",
+    "suggestedFix": "In importContacts capture val rawContactInsertIndex = ops.size immediately before each contact's RawContacts insert and pass rawContactInsertIndex (never a hardcoded 0) to every dataOp call belonging to that contact."
+  },
+  {
+    "bugId": "BUG-102",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 88,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read NetworkDiscoveryManager.kt in full. unregisterService() (lines 97-101) is exactly 'if (!registered) return; runCatching { nsdManager.unregisterService(null) }; registered = false'. NsdManager identifies the registration to remove by the exact RegistrationListener instance passed to registerService (an unregistered/invalid listener is rejected, IllegalArgumentException on some SDK levels), and the anonymous RegistrationListener created inside registerWithName (lines 67-95) is never stored, so no valid unregistration is possible even ignoring the null; runCatching swallows the failure and no code path ever removes the registration. Worse, the guard 'if (!registered) return' skips unregistration entirely when stop() runs before the async onServiceRegistered callback sets registered = true. registered is then forced false, so a later start() calls registerService again while the old registration is still live in the system, and the onRegistrationFailed retry (lines 83-85) spawns a further anonymous listener with a 'name-1' style suffix, producing duplicate/renamed services. Trigger (traced): run any receive flow (start(advertise=true)) and end it via stop(); the device keeps advertising _copia._tcp. on the LAN, so senders discover phantom receivers pointing at a dead endpoint and see duplicate entries after the next receive flow. Resource leak of a network registration with user-visible discovery and mild privacy impact; correctly Medium (no data corruption).",
+    "suggestedFix": "Store the RegistrationListener returned at register time in a field and pass THAT instance to nsdManager.unregisterService(listener) in unregisterService(); also attempt unregistration whenever a registration request was issued (track 'registrationRequested' separately from the async 'registered' success flag)."
+  },
+  {
+    "bugId": "BUG-103",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 78,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read TransferEngine.kt and traced all three sub-claims. (a) listenInternal (lines 107-128): server.accept() is guarded only by catch (SocketTimeoutException); cancel() (lines 47-51) closes activeServer, so a user cancel during the up-to-60s accept window makes accept() throw raw java.net.SocketException('Socket closed'), which escapes listen()/connect() as a plain Exception - not TransferException and not TransferCancelledException. (b) connectToHostInternal (lines 131-145): catch (e: Exception) unconditionally maps to TransferException(peerUnreachable), even when our own socket.close() from cancel() aborted the 30s connect. (c) establishSession (lines 150-172): any handshake failure maps to TransferException(e.message ?: strings().handshakeFailed) with no cancelled check. This violates the engine's own contract, where ConnectedSession.send/receive (lines ~219-221, ~278-280 equivalent catch chains) translate a failure under cancellation into TransferProtocol.TransferCancelledException. User-visible effect traced in AppViewModel.startNetworkReceive/connectNetworkPeer (lines ~697-750): TransferCancelledException shows strings.transferCancelledMessage while everything else shows connectionFailed/ConnectionFailedDetail(e.message), so a normal user cancel during connect/wait/handshake is presented as a connection or handshake failure (for (a) with the raw English 'Socket closed' text). Trigger verified end to end; wrong behavior on a routine user action (cancel), engine contract violated; no data loss, hence Medium.",
+    "suggestedFix": "In listenInternal catch SocketException as well and, in every catch of listenInternal/connectToHostInternal/establishSession, check cancelled.get() first and throw TransferProtocol.TransferCancelledException() before mapping to TransferException."
+  },
+  {
+    "bugId": "BUG-104",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 65,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read NetworkDiscoveryManager.kt:105-124. onServiceFound launches nsdManager.resolveService and onResolveFailed(serviceInfo, errorCode) = Unit discards the failure completely: no retry, no re-queue, no error surfaced to Listener/UI. NsdManager.resolveService is a one-shot call per onServiceFound event and the framework does not re-deliver onServiceFound for a service already reported, so a single transient resolve failure (documented flakiness on Android 10-14, e.g. failure code 3) permanently hides a perfectly valid receiver from foundPeers until the user manually triggers refresh() (lines 53-58) or the service is lost and re-announced. Trigger verified at the code level (empty failure handler, no recovery path besides refresh()); manifestation depends on platform resolve flakiness, hence medium confidence. Impact is an empty/omitted peer list with no diagnostics - a real silent-failure robustness defect in a reachable edge case, correctly Low since manual refresh recovers.",
+    "suggestedFix": "In onResolveFailed, re-queue the serviceInfo for one or two delayed resolve attempts (with backoff) and, if all fail, surface a transient discovery warning instead of silently dropping the peer."
+  },
+  {
+    "bugId": "BUG-701",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "High",
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "**VERDICT: REAL BUG** | Confidence: High. Re-read TransferProtocol.kt handshake code (lines 62-132) myself. serverHandshake reads peerCode = input.readUTF() BEFORE output.writeUTF(myCode); clientHandshake sends myCode first (writeUTF) and then only compares the peer's reply via codeMismatch(myCode, peerCode). A malicious server therefore just echoes the code it just read and the client's 'myCode == peerCode' check always passes: the client accepts an impostor session and streams the selected files to the attacker. The code also crosses the wire in cleartext (plain DataOutputStream over a raw Socket, no TLS/Noise), so any on-path host on the shared LAN learns it too. The protocol's own doc comment claims 'an unpaired couple is rejected'; against an active impostor server the check proves nothing (CWE-287, Spoofing). TransferEngine.connectToHostInternal connects to whatever host/port came from discovery and NetworkDiscoveryManager feeds unauthenticated mDNS results into the peer list, so spoofing a _copia._tcp. entry suffices. - **Reachability:** EXTERNAL (unauthenticated LAN peer can serve the impostor endpoint; no credential is needed because the reflection defeats the only check). - **Exploitability:** MEDIUM (attacker must appear in the peer list - standard mDNS spoofing on a shared LAN - and the user must select it while entering/scanning the code shown on the real receiver; the interaction is indistinguishable from the legitimate flow). - **CVSS:** CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N (7.5) - **Exploit path:** Attacker registers _copia._tcp. on the LAN -> user picks impostor in peer list -> sender connects and writes CD1-HELLO/name/SEND/<code> -> attacker echoes <code> -> client accepts -> selected photos/contacts/SMS stream to attacker. - **Proof of Concept:** - Payload: minimal TCP server that reads the client greeting and replies 'CD1-OK', <fakeName>, 'RECEIVE', <echo of the code field read>. - Request: python3 poc_server.py 42109 (registered as _copia._tcp. via zeroconf); on the sender phone pick that peer and type the six-digit code shown on the intended receiver. - Expected: client rejects the session because the peer never proved knowledge of the code (codeMismatch fires). - Actual: client passes peerCode == myCode and sends every selected file to the attacker's socket.",
+    "suggestedFix": "Make the pairing code a true mutual challenge: have the server prove knowledge of the code without the client revealing it first (e.g. HMAC(code, nonceA||nonceB) exchanged over a fresh nonces handshake), ideally run the protocol over TLS with the code-derived key pinned (or at minimum a key-confirmation step in both directions before any item header is sent)."
+  },
+  {
+    "bugId": "BUG-702",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read TransferProtocol.kt:213-300 and ContentImporters.kt:28-67. PayloadInputStream.read(b,off,len) returns the underlying -1 when the socket hits EOF while remaining > 0 (no shortfall check: 'if (n > 0) {...}; return n'), drain() (lines ~240-248) breaks silently on n < 0, and receiveItems calls onItemCompleted(header) without ever comparing received bytes to the declared size (the comment 'make sure it was all read' is exactly what drain() fails to enforce). On the sink side saveMedia's input.copyTo stops cleanly at EOF and then unconditionally clears IS_PENDING and returns the uri; ConnectedSession.receive counts the item in perCategory and adds header.sizeBytes to savedBytes. Trigger (traced): sender process death or graceful socket close mid-payload (FIN, the common crash/kill case) -> reads return -1 -> partial file is finalized in MediaStore and logged as complete; only the NEXT header read throws EOFException and fails the overall transfer, leaving the corrupt item already committed. (A hard RST instead throws IOException mid-copy and saveMedia deletes the row, so the defect is specific to graceful early close.) Silent truncation of received media presented as complete = data corruption in a reachable edge case -> Medium. Not 'normal operation' corruption, so not Critical.",
+    "suggestedFix": "In PayloadInputStream.drain() (and after onItemPayload) throw IOException when remaining > 0 after EOF - e.g. if (!drained) throw IOException('payload truncated') - and/or verify received == size before onItemCompleted so a short item fails the transfer and saveMedia's cleanup path deletes the partial row."
+  },
+  {
+    "bugId": "BUG-703",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read TransferEngine.kt:150-172 and TransferProtocol.kt:62-132, 186-211. establishSession sets socket.soTimeout = 0 (infinite) and keepAlive = true before running either handshake, so serverHandshake's four readUTF calls and clientHandshake's readUTF calls block indefinitely on a peer that completes TCP connect but never writes. sendItems' final ack wait has the same property: input.readUTF() blocks forever on a silent receiver, and wrapping it in runCatching cannot unblock a blocking read. The connection phase demonstrably uses bounded timeouts elsewhere (60s accept, 30s connect), so the unbounded reads are an inconsistency rather than a protocol requirement; keepAlive only reaps truly dead connections after a long delay and never a live-but-silent peer. Trigger (traced): any LAN host connects to the listening receiver (NETWORK_PORT 42109) and stays silent -> the pairing flow hangs in serverHandshake indefinitely with no error surfaced until the user cancels (cancel() closes the socket and unblocks the read with an exception); likewise a silent receiver freezes the sender after 'CD1-DONE'. Unauthenticated remote freeze of the connect/transfer UI with recovery only via user abort; wrong behavior in a reachable edge case -> Medium (bounded by the user's ability to cancel, so not a hard lockup).",
+    "suggestedFix": "Give the handshake and ack reads a real deadline: set socket.soTimeout to e.g. 30_000 during establishSession and raise it (or clear it) only after a successful handshake, or race the handshake reads against a timeout coroutine and fail with strings().handshakeFailed."
+  },
+  {
+    "bugId": "BUG-704",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 72,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read TransferProtocol.kt:213-247. val count = input.readInt() has no bounds check; for (i in 0 until count) executes zero iterations for any negative count (Kotlin ranges are empty when start > end); the 'CD1-DONE' ack is then written unconditionally and receiveItems returns normally. ConnectedSession.receive builds TransferSummary(transferredItems = 0, no failure entries) and AppViewModel's Done(summary) success state is reached. Trigger verified: a peer sending a negative item count completes the transfer in a success state having received nothing. A conforming sender always writes items.size >= 1 (sendItems rejects empty lists), so the value only goes negative from a malformed/hostile peer; the same header parser already sanitizes size (coerceAtLeast(0)) so the missing check is an inconsistency. Impact limited to a misleading success summary - no corruption, crash or security effect - so correctly Low, per the Skeptic's Low-impact caveat.",
+    "suggestedFix": "Validate the wire count after reading it: if (count < 0 || count > MAX_ITEMS) throw IOException(strings.invalidHandshake) before entering the item loop."
+  },
+  {
+    "bugId": "BUG-705",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 72,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Re-read TransferProtocol.kt:72/:121 and TransferEngine.kt:164-168. TransferIntent.valueOf(input.readUTF()) on peer-supplied text throws IllegalArgumentException whose message is the raw JVM string 'No enum constant com.vincenzo.copiadati.transfer.TransferIntent.XYZ'. establishSession wraps any non-TransferException as TransferException(e.message ?: strings().handshakeFailed), so the localized handshakeFailed is used only when the message is null - never for this exception - and AppViewModel shows TransferException.message verbatim in the error UI. Trigger verified: a peer completing the greeting with a non-enum intent value makes the app display the raw English class-name message to the user (also leaking internal package names from untrusted input). Presentation/i18n-level defect with no crash or state corruption - correctly Low per the Skeptic's Low-impact caveat - but the message plumbing claim is precise and the untrusted-text-to-UI path is real.",
+    "suggestedFix": "Replace valueOf with a whitelist parse (TransferIntent.entries.firstOrNull { it.name == s } ?: throw IOException(strings().invalidHandshake)) and map handshake failures to strings().handshakeFailed instead of e.message."
+  },
+  {
+    "bugId": "BUG-707",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 68,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "**VERDICT: REAL BUG** | Confidence: Medium. Re-read TransferEngine.kt:283-309 (consumePayload) and TransferProtocol.kt:216-297 myself. For CONTACTS/SMS/CALLS the engine calls payload.readBytes(), materializing the ENTIRE payload in one heap ByteArray; the only bound is the peer-declared header size (input.readLong().coerceAtLeast(0), no upper limit) and PayloadInputStream faithfully delivers up to that many bytes. Since OutOfMemoryError is an Error it also bypasses the catch (e: Exception) handlers in onItemPayload/receive, so the process dies instead of producing a failure entry. Trigger (traced): a paired peer declares a CONTACTS item with size=512MB and streams filler -> growing ByteArray allocations exceed the Android per-app heap -> OOMError kills the receiving app and the transfer. The media categories stream to MediaStore and are unaffected; only these three JSON categories materialize the payload. Checked against the hard exclusions: the input is externally supplied over the network, so this is not a pure memory-exhaustion concern without an attack path. - **Reachability:** AUTHENTICATED (must be the accepted post-handshake peer; chained with BUG-701 a spoofed peer passes the check, reducing it to user peer selection). - **Exploitability:** MEDIUM (trivial once paired: one header value; getting paired requires the user to select the peer/enter the code). - **CVSS:** not required (severity Low). - **Proof of Concept:** - Payload: item header byte category=CONTACTS (code 3), UTF name 'contacts.json', UTF metadata '{}', long size = 536870912; then 512MB of arbitrary bytes. - Request: after the handshake, send that header + payload over the TCP session on port 42108/42109. - Expected: receiver rejects or caps oversized data-category items and the app stays alive. - Actual: receiver accumulates the declared bytes on the heap and dies with OutOfMemoryError. Impact is a recoverable app crash requiring a malicious accepted peer and no data loss, so Low despite the unbounded allocation - consistent with the Skeptic's Low-impact caveat.",
+    "suggestedFix": "Stream-parse the JSON categories with a hard cap (reject header.size above e.g. 32 MB with a per-item failure instead of reading), and avoid InputStream.readBytes() on a peer-declared length (use a bounded copy into a size-checked buffer)."
+  },
+  {
+    "bugId": "BUG-501",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 78,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.onGroupFormed (753-788) and TransferEngine.connect/listenInternal/establishSession. On the Wi-Fi Direct path myCode is snapshotted before engine.connect(), and connect() passes it to listenInternal as the fixed lambda '{ pairingCode }'; the lambda is invoked only after accept() but returns the captured string, so the handshake (TransferProtocol.codeMismatch, equality-only) validates a stale snapshot. The single TTL check at 764-766 guards only the instant the group forms; a code expiring during the wait, or replaced via regeneratePairingCode() (283-285), still completes the handshake while a sender typing the newly displayed code is rejected with codeInvalid. This contradicts the comment at 760-763 ('a stale code can never complete the handshake') and the semantics of PAIRING_CODE_TTL_MS; the network fallback (pairingCodeProvider re-evaluating receiveCodeExpired at handshake time, AppViewModel.kt:688-691) proves the intended behavior. Severity calibration: the pre-handshake window is bounded by server.soTimeout = 60_000 (TransferEngine.kt:112-118) and a well-behaved sender speaks immediately, so the TTL overrun is realistically seconds-to-a-minute, not unbounded (establishSession sets socket.soTimeout = 0, so a client that connects inside the accept window can stall the handshake arbitrarily, but that adds no capability over completing it at once). Given the pairing code is the sole credential and the overrun window is short, this is Insufficient Session Expiration with modest impact, not High. **VERDICT: REAL BUG** | Reachability: EXTERNAL (any peer on the Wi-Fi Direct group / LAN can open the handshake socket; exploitation additionally needs the code observed during its valid window) | Exploitability: MEDIUM (trivial technique, but requires a captured code and timing inside the accept window or a pending connect) | CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N (5.4) | Exploit path: capture code C -> wait past TTL or after receiver regenerates -> connect to TransferProtocol.PORT and complete handshake with C -> receiver's one-shot listener accepts a session and imports attacker-supplied data | Proof of Concept: Payload: stale six-digit code C captured before expiry/regeneration. Request: TCP connect to <group-owner>:<TransferProtocol.PORT> and run the handshake (HELLO with myCode=C) after the receiver's countdown hit zero. Expected: handshake fails with codeInvalid because the code is expired/replaced. Actual: handshake succeeds and a transfer session is established with the stale code.",
+    "suggestedFix": "Give TransferEngine.connect a pairingCodeProvider parameter (like listen) evaluated immediately before the handshake, and pass from onGroupFormed a lambda that re-checks receiveCodeExpired and returns the current receiveCode; on the receive side also invalidate the in-flight snapshot when regeneratePairingCode() is called (e.g. compare-and-swap a code generation counter inside the handshake). Add a handshake read timeout so the soTimeout=0 window closes."
+  },
+  {
+    "bugId": "BUG-502",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 88,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.updatePeers() (661-675): it unconditionally writes discoveryError = null when the merged peer list is non-empty (and 'noDevicesFound' when empty and not connecting). Connection/handshake errors set by startNetworkReceive (702-709), connectNetworkPeer (736-745), onGroupFormed (792-797) and WifiDirectManager.onError (626) share this one field, while updatePeers() runs on every onPeersChanged. The P2P discovery loop (WifiDirectManager.kt:57-63, DISCOVERY_INTERVAL_MS=8000 -> discoverOnce -> requestPeers -> onPeersChanged) keeps firing for the whole time the user is on ConnectSend/ConnectReceive and mDNS peers also route through updatePeers, so a wrong-code or unreachable-peer error is erased within seconds and the ConnectScreen banner (187-195) is the only failure surface. Trigger test: sender enters a wrong code -> banner shows codeInvalid -> within 0-8 s a peers-changed callback runs updatePeers() with non-empty peers -> banner silently disappears (or is replaced by 'no devices found' if the list is empty). Real error-handling defect: the user is never told the connection failed or why.",
+    "suggestedFix": "Store connect/handshake errors in a separate sticky field (e.g. connectError) that updatePeers() never touches, cleared only on a new connect attempt, screen change or explicit retry; keep discoveryError exclusively for discovery outcomes."
+  },
+  {
+    "bugId": "BUG-503",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 85,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.startNetworkReceive (682-712) and TransferEngine.listenInternal (106-124): exactly one engine.listen() is armed inside a single viewModelScope.launch (grep: startNetworkReceive called only at line 656 in startWifi), listenInternal is one-shot (accept one connection, ServerSocket closed in the finally block), and every failure (60 s accept timeout -> TransferException(noPeerConnected), code mismatch, handshake/socket error) ends the coroutine after assigning discoveryError. Nothing re-arms the listener and nothing reflects its death in the UI: ConnectScreen's ReceiveConnectContent always renders the 'Listening' pulse, pairing code and QR with only Cancel -> goHome() (ConnectScreen.kt:395-493). Trigger test: no sender within 61 s (or one wrong-code attempt) -> listener dead, banner shows the error, but the screen still advertises the code; any sender arriving later gets connection refused ('peer unreachable') while the receiver looks alive. The 60 s timeout makes this zombie state easy to reach in normal use (typing a code takes time), so this is more than an exotic edge case; only Medium because recovery (back to Home and restart) exists and no data is lost.",
+    "suggestedFix": "Either loop the accept (while the receive screen is active, re-arm engine.listen after a timeout/failure) or expose a listener-failed state to the UI with a Retry action that re-invokes startNetworkReceive; keep the 'Listening' visuals conditional on the listener actually being armed."
+  },
+  {
+    "bugId": "BUG-504",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 72,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.buildSelectedMediaItems (927-941) and TransferProtocol (sendItems 149-200, copyWithCancellation 306-335, PayloadInputStream 255-303). The declared protocol size is MediaStore's cached media.sizeBytes whenever > 0 (mediaActualSize only patches zeros, and withRealSizes already fixed zeros at browse time), the header writes that size, copyWithCancellation copies exactly 'total' bytes and closes the stream, and the receiver's PayloadInputStream caps reads at the declared size with drain() unable to detect excess. If the real stream is longer than the stale cached size, the excess is silently dropped and the truncated file is reported as success; if shorter, copyWithCancellation throws streamEndedEarly and the whole transfer aborts with no resume. The comment at 929-931 itself says 'the protocol needs an exact size' yet no re-stat happens at send time. Trigger test holds but requires a stale MediaStore SIZE row (file finalized/replaced after the scan, cloud-backed media returning different content) - a documented Android reality, though not an everyday occurrence; severity calibrated with that precondition in mind (silent truncation = data loss, but only when the cache disagrees).",
+    "suggestedFix": "At build time verify the length against the stream's actual source (contentResolver.openAssetFileDescriptor(uri, \"r\")?.length or mediaActualSize) whenever it disagrees with the cached sizeBytes and use the verified value; longer-term, frame each item with a chunked/unknown-length encoding so the protocol no longer requires an exact up-front size."
+  },
+  {
+    "bugId": "BUG-505",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 68,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.startWifi/startNetworkReceive/onGroupFormed (642-712, 753-788), WifiDirectManager's broadcast receiver (66-84) and TransferEngine. For RECEIVE, startWifi arms BOTH transports simultaneously: the LAN fallback listener (engine.listen on NETWORK_PORT) and the P2P path whose every groupFormed=true WIFI_P2P_CONNECTION_CHANGED_ACTION delivery launches another onGroupFormed -> engine.connect handshake (the guard is only 'info != null && info.groupFormed', no once-only latch). There is no session-already-active check: each path does currentSession = session without closing the previous session and launches startReceiving() (whose ConnectedSession is documented 'Not thread-safe', TransferEngine.kt:178), so two completed handshakes - one sender on the LAN fallback plus a second over Wi-Fi Direct, or duplicate connection-changed broadcasts - run two receive loops concurrently: interleaved onProgress writes to transferState and concurrent ContentImporters imports into the same contacts/MediaStore/Room stores, plus an orphaned session socket that engine.cancel() (closing only the latest activeSocket/activeServer) cannot reach. The duplicate-broadcast sub-claim also holds: the second ServerSocket(TransferProtocol.PORT) bind fails while the first is in accept() and the catch paints a spurious 'connection failed' error. Trigger needs two senders or a duplicate broadcast during formation - plausible in the family scenario, not everyday - so Medium, and the concurrent-import data risk keeps it above Low.",
+    "suggestedFix": "Add a session latch: in both completion paths, if currentSession != null (or a handshake is in flight) close the newcomer and return; serialize onGroupFormed deliveries (ignore while a connect coroutine is active) and close the previous session before replacing it."
+  },
+  {
+    "bugId": "BUG-506",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 80,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.connectToPeer (288-297), the listener callbacks (595-627) and WifiDirectManager (66-84, 189-203). On the P2P branch isConnecting = true is set before wifi.connectTo(peer) and is cleared only by onConnectionInfo, onError, startWifi or resetConnectionState; WifiDirectManager.connectTo's ActionListener onSuccess is literally 'Unit' (request queued, not connected). If the group never forms (peer out of range, declined, failed negotiation), WIFI_P2P_CONNECTION_CHANGED_ACTION never arrives with groupFormed=true (or arrives with groupFormed=false and is dropped by the 'info != null && info.groupFormed' guard), so nothing clears the flag; no timeout exists in AppViewModel or WifiDirectManager (the 30/60 s timeouts live only inside TransferEngine). Meanwhile ConnectScreen replaces the whole peer list with a 'Connecting / verifying code' spinner with no cancel action (198-226) and updatePeers() suppresses errors while isConnecting. Only the network branch has finally { isConnecting = false }. Trigger test: select a Wi-Fi Direct peer that declines/goes out of range -> spinner wedges indefinitely until the user backs out to Home via the header. Connection failures are common in P2P, so this reachable dead-end keeps Medium.",
+    "suggestedFix": "Race wifi.connectTo's outcome against a timeout (e.g. 30 s) that clears isConnecting and shows a retryable error if no groupFormed callback arrives; also clear the flag on groupFormed=false broadcasts and give the connecting state an explicit Cancel action."
+  },
+  {
+    "bugId": "BUG-507",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 70,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.chooseUsbDirection (346-366) and selectScope (437-475). chooseUsbDirection sets usbDirection = direction, screen = UsbSelect and launches an un-captured viewModelScope.launch(Dispatchers.IO) that assigns usbFiles/stats/selected when enumeration finishes, with no check that the chosen direction is still current (no generation counter, and goHome cancels only usbJob, not this launch). selectScope guards every assignment with 'if (currentScope == scope)', showing the intended pattern is simply missing here. Trigger: tap PULL (slow MTP enumeration), go back, tap PUSH (fast mediaStatsFromDevice); the stale PULL coroutine finishes last and overwrites stats/selected/usbFiles with the other device's data while usbDirection == PUSH, so UsbSelectScreen shows the wrong device's counts and startUsbTransfer uses the stale selection (runUsbPull also reads the stale usbFiles). Real stale-result race, but it needs quick direction re-picking and produces wrong selection UI rather than corruption: Low.",
+    "suggestedFix": "Mirror the selectScope guard: capture the direction (or a generation counter) before the launch and re-check it before every assignment of usbFiles/stats/selected; alternatively keep the launch Job and cancel it when chooseUsbDirection is called again."
+  },
+  {
+    "bugId": "BUG-706",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 75,
+    "confidenceLabel": "medium",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.runUsbPull (1039-1048), ContentImporters.saveMedia (28-67) and TransferEngine.consumePayload (288-296). saveMedia returns Uri? and returns null when 'resolver.insert(collection, values) ?: return@withContext null' fails (write errors after a successful insert throw instead and are caught as failures). runUsbPull calls saveMedia and discards the nullable result, then unconditionally runs completed++, received += file.sizeBytes and the perCategory increment, so a failed MediaStore insert is summarized as copied while no file exists in Pictures/Movies/Music/Documents CopiaDati. The Wi-Fi path checks the identical call ('uri != null', TransferEngine.kt:292-295), confirming the omission is an oversight. Trigger requires a failing insert (storage full, quota, provider rejection) during a cable copy - a reachable edge case in bulk transfers, and the failure mode is silent file loss reported as success, which keeps it at Medium despite the narrow precondition (the assignment's caveat about 'requires a failing MediaStore insert' is weighed and accepted as the reason it is not High).",
+    "suggestedFix": "Capture saveMedia's result in runUsbPull and only count the item on non-null: 'val uri = FileInputStream(tmp).use { input -> importers.saveMedia(...) }; if (uri != null) { completed++ ... } else { failures += \"${file.name}: ${strings.notCopied}\" }', matching the Wi-Fi path."
+  },
+  {
+    "bugId": "BUG-708",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 80,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading AppViewModel.runUsbPush (1000-1021): 'item.openStream().use { input -> input.copyTo(FileOutputStream(tmp)) }' closes only the input stream; the FileOutputStream is anonymous with no use/close, and the finally block only deletes the temp file (unlinking does not release the descriptor). On the copy-exception path (device detach, disk error) each failure leaves an open fd until finalization, and even successes hold fds until GC; over a long batch this is exactly the fd-pressure pattern StrictMode flags ('Explicit termination method not called') and can contribute to EMFILE on Android's limited fd budget. This is a managed-code resource leak with GC/finalizer mitigation, not memory unsafety: the effect is slow fd accumulation, so Low is the right calibration as the assignment notes.",
+    "suggestedFix": "Use Kotlin's use on the output stream: 'FileOutputStream(tmp).use { out -> input.copyTo(out) }' (or copyTo(File(tmp)) with explicit stream closure), keeping the existing finally { tmp.delete() }."
+  },
+  {
+    "bugId": "BUG-801",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Medium",
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading TransferScreen.kt (58-96) and AppViewModel.cancelTransfer (564-575) plus the failure paths in startReceiving (805-818). showCancelDialog is local remember state with no reset when transferState leaves Connecting/Running (no LaunchedEffect/dispose hook), the AlertDialog at 70-84 renders unconditionally on transfer state, and the state rendering (when(state) -> FailedView etc.) is independent of it. So a failure arriving while the dialog is open renders FailedView behind the still-open modal; confirming 'Stop' calls vm.cancelTransfer(), whose guard excludes only TransferUiState.Done ('if (transferState !is TransferUiState.Done) transferState = Cancelled'), silently replacing Failed with Cancelled and never surfacing the failure message. Trigger: press Back to open the dialog during a transfer, then drop the connection -> tap Stop -> the user is shown 'Transfer cancelled / data kept' instead of the real failure. Unlike BUG-802/803 this is not a mere count inconsistency: it actively discards a failure reason and misreports the terminal state of a transfer the user may believe succeeded-partially, with no way to recover the message - Medium.",
+    "suggestedFix": "Reset the dialog when the transfer leaves the cancellable states (LaunchedEffect(transferState) { if (transferState !is Connecting && transferState !is Running) showCancelDialog = false }), and tighten cancelTransfer to act only when transferState is Connecting or Running."
+  },
+  {
+    "bugId": "BUG-802",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 85,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading UsbSelectScreen.kt (84-110) and AppViewModel.chooseUsbDirection (347-365) / mediaStatsFromDevice (979-984). The screen infers 'still loading' from 'vm.stats.isEmpty() && vm.selectError == null' and renders skeleton rows in that branch; on the PULL path stats = usbFiles.groupBy { }.mapValues { }, which for an empty MTP enumeration is emptyMap() with selectError still null, so the skeleton branch is entered with loading already finished and nothing ever leaves it: perpetual loading rows, 'nothing selected' summary and a disabled Copy button, with only Back (goHome) escaping. The contrast with the PUSH path is exact: mediaStatsFromDevice() always returns a 4-entry map, so only PULL can end up with a permanently empty stats map. Trigger: connect a phone with no MTP-visible media. Real user-visible dead-end, but the precondition (empty device) is unusual and nothing is corrupted - Low, consistent with the assignment's user-visible-inconsistency caveat.",
+    "suggestedFix": "Track loading explicitly (e.g. usbStatsLoading set around the enumeration) and render the skeleton only while it is true; when the load completes with an empty map show an empty-state message with a Back/refresh action, or seed stats with the four categories at zero on the PULL path."
+  },
+  {
+    "bugId": "BUG-803",
+    "verdict": "REAL_BUG",
+    "trueSeverity": "Low",
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "verificationMode": "INDEPENDENTLY_VERIFIED",
+    "analysisSummary": "Confirmed by re-reading SelectContentScreen.SummaryBar (712-755), AppViewModel.buildItems (902-924), TransferEngine (207-208) and TransferScreen DoneView (275). totalItems = selectedMedia.size + sum of RECORD counts from dataStats (100 contacts contribute 100), and the size line counts media bytes only; but the transfer emits exactly one TransferItem per selected data category ('Contatti.json'/'SMS.json'/'Chiamate.json') and TransferEngine computes transferredItems = items.size (packets) and transferredBytes = items.sumOf { it.sizeBytes } (including the JSON payloads), reported with the same itemsCount() wording on the Done screen. The same selection therefore reads '100 elementi' before and '1 elemento . 12 KB' after, and the pre-transfer size understates the bytes actually sent. The contradiction is objectively present in the code and the wording collision is real; impact is a misleading count/size with no data loss or functional failure - Low, per the assignment's user-visible-inconsistency caveat.",
+    "suggestedFix": "Make both surfaces count the same unit: either count data categories as one item each in the SummaryBar (selectedMedia.size + number of selected data categories) and add an estimated JSON byte total to the size line, or have the Done screen report record counts alongside packet counts; reuse one computation for both."
+  }
+]

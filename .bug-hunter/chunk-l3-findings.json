@@ -1,0 +1,47 @@
+[
+  {
+    "bugId": "BUG-706",
+    "severity": "Medium",
+    "category": "data-integrity",
+    "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+    "lines": "1039-1048",
+    "claim": "The USB pull path ignores ContentImporters.saveMedia's nullable result and counts every pulled file as completed: when the MediaStore insert fails (saveMedia returns null), the item is still counted in completed/perCategory and reported as copied, so files can be silently lost while the cable copy reports success.",
+    "evidence": "AppViewModel.kt:1043-1048 FileInputStream(tmp).use { input -> importers.saveMedia(file.category, file.name, null, input) } followed by completed++ and perCategory increment with no check of the return value; ContentImporters.kt:55 val uri = resolver.insert(collection, values) ?: return@withContext null (silent null on failure). The Wi-Fi path checks the same value (TransferEngine.kt:292-295 uri != null).",
+    "runtimeTrigger": "During a USB cable copy, a MediaStore insert fails (storage full, provider rejection): the transfer summary says the item was copied but no file exists in Pictures/Movies/Music/Documents CopiaDati.",
+    "crossReferences": ["app/src/main/java/com/vincenzo/copiadati/data/ContentImporters.kt:28-67", "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt:288-296"],
+    "confidenceScore": 82,
+    "confidenceLabel": "high",
+    "stride": "N/A",
+    "cwe": "N/A"
+  },
+  {
+    "bugId": "BUG-707",
+    "severity": "Low",
+    "category": "security",
+    "file": "app/src/main/java/com/vincenzo/copiadati/transfer/TransferEngine.kt",
+    "lines": "297-309",
+    "claim": "Data-category items (contacts, SMS, calls) are read fully into memory with payload.readBytes(), bounded only by the size the peer declared in the item header, so a paired peer can crash the receiving app by declaring a multi-hundred-megabyte contacts/SMS/calls item (uncontrolled memory allocation from an attacker-controlled length).",
+    "evidence": "TransferEngine.kt:297-309 val bytes = payload.readBytes() for CONTACTS/SMS/CALLS; the payload length is the peer-supplied header size (TransferProtocol.kt:228 val size = input.readLong().coerceAtLeast(0), no upper bound); PayloadInputStream limits reads to that size but accumulates the whole thing in the ByteArray.",
+    "runtimeTrigger": "After the handshake (see BUG-701 for how a peer can pass it), the sender declares an item with category=CONTACTS and size=512MB and streams bytes: the receiver accumulates them in heap and dies with OutOfMemoryError, killing the transfer and the app.",
+    "crossReferences": ["app/src/main/java/com/vincenzo/copiadati/transfer/TransferProtocol.kt:216-237"],
+    "confidenceScore": 62,
+    "confidenceLabel": "medium",
+    "stride": "DoS",
+    "cwe": "CWE-789"
+  },
+  {
+    "bugId": "BUG-708",
+    "severity": "Low",
+    "category": "resource-leak",
+    "file": "app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt",
+    "lines": "1006-1019",
+    "claim": "In the USB push path the temporary file is opened with a bare FileOutputStream(tmp) that is never closed (only the input stream is in a use block): on copy errors the file descriptor leaks until finalization, and even on success it stays open until GC runs, which matters in a loop over many items on Android's limited fd budget.",
+    "evidence": "AppViewModel.kt:1007 item.openStream().use { input -> input.copyTo(FileOutputStream(tmp)) } — the FileOutputStream has no use/close; the finally block only deletes the temp file (AppViewModel.kt:1019).",
+    "runtimeTrigger": "Copy several large files over USB where the copy throws (device detach, disk error): each failure leaves an unclosed FileOutputStream; repeated retries accumulate open fds.",
+    "crossReferences": ["app/src/main/java/com/vincenzo/copiadati/ui/AppViewModel.kt:1000-1021"],
+    "confidenceScore": 65,
+    "confidenceLabel": "medium",
+    "stride": "N/A",
+    "cwe": "N/A"
+  }
+]
