@@ -23,11 +23,25 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Row(
           children: [
-            Icon(Icons.compare_arrows_rounded, color: palette.teal),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: palette.tealSoft,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.swap_horiz_rounded,
+                size: 21,
+                color: palette.teal,
+              ),
+            ),
             const SizedBox(width: 10),
             Text(strings.name),
           ],
@@ -48,30 +62,34 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         top: false,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
           children: [
             Text(
-              strings.t('TRASFERIMENTO DIRETTO', 'DIRECT TRANSFER'),
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: palette.teal, letterSpacing: 1.2),
+              strings.t('Trasferimento diretto', 'Direct transfer'),
+              style: theme.textTheme.labelMedium?.copyWith(color: palette.teal),
             ),
             const SizedBox(height: 8),
             Text(
               strings.t(
-                'Tra telefoni.\nSenza passaggi.',
-                'Phone to phone.\nNothing in between.',
+                'Tra telefoni\nsenza passaggi',
+                'Phone to phone,\nnothing in between',
               ),
-              style: Theme.of(context).textTheme.headlineLarge
-                  ?.copyWith(fontSize: 30, height: 1.16),
+              style: theme.textTheme.headlineLarge,
             ),
             const SizedBox(height: 8),
             Text(
               strings.t(
-                'Foto, video, musica, contatti e messaggi: direttamente tra i dispositivi.',
-                'Photos, videos, music, contacts and messages, sent directly between devices.',
+                'Foto, video, musica, contatti e messaggi passano direttamente da un dispositivo all’altro.',
+                'Photos, videos, music, contacts and messages move directly between devices.',
               ),
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: palette.softInk),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: palette.softInk,
+              ),
+            ),
+            const SizedBox(height: 20),
+            _PhoneLink(
+              firstLabel: strings.t('Questo telefono', 'This phone'),
+              secondLabel: strings.t('Telefono vicino', 'Nearby phone'),
             ),
             const SizedBox(height: 24),
             if (state.missingPermissions.isNotEmpty) ...[
@@ -91,50 +109,57 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 16),
             ],
             _HomeAction(
-              icon: Icons.arrow_upward_rounded,
+              icon: Icons.north_east_rounded,
               title: strings.send,
               detail: strings.t(
-                'Scegli i contenuti e inviali all’altro telefono',
-                'Choose content and send it to another phone',
+                'Scegli i contenuti da inviare',
+                'Choose what to send',
               ),
               trailing: Icons.arrow_forward_rounded,
               onTap: () => controller.action('startSend'),
               prominent: true,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             _HomeAction(
-              icon: Icons.south_rounded,
+              icon: Icons.south_west_rounded,
               title: strings.receive,
               detail: strings.t(
-                'Mostra un codice e attendi il trasferimento',
-                'Show a code and wait for the transfer',
+                'Mostra un codice per ricevere',
+                'Show a code to receive data',
               ),
               trailing: Icons.arrow_forward_rounded,
               onTap: () => controller.action('startReceive'),
             ),
-            const SizedBox(height: 12),
-            _HomeAction(
-              icon: Icons.cable_rounded,
-              title: strings.usb,
-              detail: strings.t(
-                'Foto, video, musica e documenti via MTP',
-                'Photos, videos, music and documents over MTP',
+            const SizedBox(height: 24),
+            _SectionLabel(strings.t('Altri strumenti', 'More options')),
+            const SizedBox(height: 10),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                children: [
+                  _CompactAction(
+                    icon: Icons.cable_rounded,
+                    title: strings.usb,
+                    detail: strings.t(
+                      'Foto, video, musica e documenti via MTP',
+                      'Photos, videos, music and documents over MTP',
+                    ),
+                    onTap: () => controller.action('openUsbMode'),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _CompactAction(
+                    icon: Icons.receipt_long_outlined,
+                    title: strings.received,
+                    detail: strings.t(
+                      '${state.receivedSms.length} SMS · ${state.receivedCalls.length} chiamate',
+                      '${state.receivedSms.length} texts · ${state.receivedCalls.length} calls',
+                    ),
+                    onTap: () => controller.action('openReceived'),
+                  ),
+                ],
               ),
-              trailing: Icons.arrow_forward_rounded,
-              onTap: () => controller.action('openUsbMode'),
             ),
-            const SizedBox(height: 12),
-            _HomeAction(
-              icon: Icons.receipt_long_outlined,
-              title: strings.received,
-              detail: strings.t(
-                '${state.receivedSms.length} SMS · ${state.receivedCalls.length} chiamate',
-                '${state.receivedSms.length} texts · ${state.receivedCalls.length} calls',
-              ),
-              trailing: Icons.arrow_forward_rounded,
-              onTap: () => controller.action('openReceived'),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Icon(
@@ -149,8 +174,9 @@ class HomeScreen extends StatelessWidget {
                       'Wi‑Fi Direct o rete locale · nessun account',
                       'Wi‑Fi Direct or local network · no account',
                     ),
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: palette.softInk),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: palette.softInk,
+                    ),
                   ),
                 ),
               ],
@@ -184,6 +210,7 @@ class ConnectScreen extends StatelessWidget {
           receiving ? AppScreen.connectReceive : AppScreen.connectSend,
         ),
         controller: controller,
+        backTooltip: strings.back,
       ),
       body: SafeArea(
         top: false,
@@ -191,6 +218,11 @@ class ConnectScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
             if (receiving) ...[
+              _PhoneLink(
+                firstLabel: strings.t('Telefono vicino', 'Nearby phone'),
+                secondLabel: strings.t('Questo telefono', 'This phone'),
+              ),
+              const SizedBox(height: 16),
               _ReceivePairing(
                 controller: controller,
                 state: state,
@@ -199,7 +231,7 @@ class ConnectScreen extends StatelessWidget {
               const SizedBox(height: 16),
               _StatusText(
                 icon: Icons.wifi_tethering_rounded,
-                title: strings.t('IN ASCOLTO', 'LISTENING'),
+                title: strings.t('In ascolto', 'Listening'),
                 detail:
                     state.networkNotice ??
                     strings.t(
@@ -220,6 +252,11 @@ class ConnectScreen extends StatelessWidget {
                 ),
                 style: Theme.of(context).textTheme.bodyMedium
                     ?.copyWith(color: AppPalette.of(context).softInk),
+              ),
+              const SizedBox(height: 18),
+              _PhoneLink(
+                firstLabel: strings.t('Questo telefono', 'This phone'),
+                secondLabel: strings.t('In attesa', 'Waiting'),
               ),
               const SizedBox(height: 18),
               FilledButton.tonalIcon(
@@ -317,7 +354,10 @@ class ConnectScreen extends StatelessWidget {
                   letterSpacing: 7,
                   fontFeatures: [FontFeature.tabularFigures()],
                 ),
-                decoration: const InputDecoration(counterText: ''),
+                decoration: InputDecoration(
+                  labelText: strings.code,
+                  counterText: '',
+                ),
                 onChanged: (_) => refresh(() {}),
               ),
               TextButton.icon(
@@ -417,6 +457,7 @@ class _ReceivePairingState extends State<_ReceivePairing> {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
     final expired =
         widget.state.receiveCodeExpired ||
         DateTime.now().millisecondsSinceEpoch >=
@@ -427,7 +468,7 @@ class _ReceivePairingState extends State<_ReceivePairing> {
     );
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(22),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
             Row(
@@ -447,7 +488,7 @@ class _ReceivePairingState extends State<_ReceivePairing> {
                   ),
                   decoration: BoxDecoration(
                     color: palette.amberSoft,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     expired ? widget.strings.expired : remaining,
@@ -463,16 +504,20 @@ class _ReceivePairingState extends State<_ReceivePairing> {
             const SizedBox(height: 20),
             if (!expired && _qr != null)
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   color: Colors.white,
-                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: palette.line),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Image.memory(
                   _qr!,
-                  width: 166,
-                  height: 166,
-                  semanticLabel: widget.strings.code,
+                  width: 172,
+                  height: 172,
+                  semanticLabel: widget.strings.t(
+                    'Codice QR per abbinamento',
+                    'Pairing QR code',
+                  ),
                 ),
               )
             else
@@ -485,37 +530,48 @@ class _ReceivePairingState extends State<_ReceivePairing> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  expired ? '— — —' : widget.state.receiveCode,
+                  expired ? '— — —' : 'QR',
                   style: TextStyle(
                     fontFamily: 'monospace',
-                    fontSize: 31,
-                    letterSpacing: 5,
+                    fontSize: expired ? 31 : 20,
+                    letterSpacing: expired ? 5 : 1,
                     color: palette.amber,
                   ),
                 ),
               ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               expired
                   ? widget.strings.t(
-                      'Genera un nuovo codice per ricominciare.',
-                      'Generate a new code to continue.',
+                      'Genera un nuovo codice per ricominciare',
+                      'Generate a new code to continue',
                     )
-                  : widget.state.receiveCode,
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                color: palette.amber,
-                fontFeatures: const [FontFeature.tabularFigures()],
-                letterSpacing: 4,
+                  : widget.strings.t('Codice da condividere', 'Code to share'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: palette.softInk,
               ),
+              textAlign: TextAlign.center,
             ),
+            if (!expired && _qr != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                widget.state.receiveCode,
+                style: theme.textTheme.headlineMedium?.copyWith(
+                  color: palette.teal,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  letterSpacing: 4,
+                ),
+              ),
+            ],
             const SizedBox(height: 6),
             Text(
               widget.strings.t(
                 'Mostra questo codice a chi invia.',
                 'Show this code to the sender.',
               ),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: palette.softInk),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: palette.softInk,
+              ),
             ),
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -565,6 +621,7 @@ class ContentScreen extends StatelessWidget {
           usb ? AppScreen.usbSelect : AppScreen.selectContent,
         ),
         controller: controller,
+        backTooltip: strings.back,
       ),
       body: SafeArea(
         top: false,
@@ -1009,6 +1066,7 @@ class TransferScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
     final transfer = state.transfer;
     final status = state.transferStatus;
     final sent = transfer['sentBytes'] is num
@@ -1030,51 +1088,81 @@ class TransferScreen extends StatelessWidget {
             ? strings.t('Invio in corso', 'Sending')
             : strings.running,
     };
+    final active =
+        status == TransferStatus.idle ||
+        status == TransferStatus.connecting ||
+        status == TransferStatus.running;
     return Scaffold(
       appBar: _AppBar(
         title: strings.transfer,
         controller: controller,
         showBack: false,
+        backTooltip: strings.back,
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
           children: [
-            const SizedBox(height: 16),
-            Container(
-              width: 68,
-              height: 68,
-              decoration: BoxDecoration(
-                color: status == TransferStatus.failed
-                    ? Theme.of(context).colorScheme.errorContainer
-                    : palette.tealSoft,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                _transferIcon(status),
-                size: 31,
-                color: status == TransferStatus.failed
-                    ? Theme.of(context).colorScheme.error
-                    : palette.teal,
-              ),
+            _PhoneLink(
+              firstLabel: state.isSending
+                  ? strings.t('Questo telefono', 'This phone')
+                  : (state.peerName ??
+                        strings.t('Telefono vicino', 'Nearby phone')),
+              secondLabel: state.isSending
+                  ? (state.peerName ??
+                        strings.t('Telefono vicino', 'Nearby phone'))
+                  : strings.t('Questo telefono', 'This phone'),
+              active: active,
+              linkIcon: state.mode == 'usb'
+                  ? Icons.usb_rounded
+                  : Icons.swap_horiz_rounded,
             ),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              style: Theme.of(context).textTheme.headlineSmall,
-              textAlign: TextAlign.center,
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: status == TransferStatus.failed
+                        ? theme.colorScheme.errorContainer
+                        : palette.tealSoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    _transferIcon(status),
+                    size: 23,
+                    color: status == TransferStatus.failed
+                        ? theme.colorScheme.error
+                        : palette.teal,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: theme.textTheme.headlineSmall),
+                      const SizedBox(height: 3),
+                      Text(
+                        state.peerName ??
+                            (state.mode == 'usb'
+                                ? strings.usb
+                                : strings.t(
+                                    'Collegamento diretto',
+                                    'Direct connection',
+                                  )),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: palette.softInk,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              state.peerName ??
-                  (state.mode == 'usb'
-                      ? strings.usb
-                      : strings.t('Collegamento diretto', 'Direct connection')),
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: palette.softInk),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 24),
             if (status == TransferStatus.connecting ||
                 status == TransferStatus.idle)
               _StatusText(
@@ -1084,90 +1172,140 @@ class TransferScreen extends StatelessWidget {
                     ? strings.waitingData
                     : strings.preparing,
               )
-            else if (status == TransferStatus.running) ...[
-              Text(
-                strings.currentItem,
-                style: Theme.of(context).textTheme.labelMedium
-                    ?.copyWith(color: palette.softInk),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                transfer['itemName'] as String? ?? strings.running,
-                style: Theme.of(context).textTheme.titleMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 18),
-              LinearProgressIndicator(
-                value: progress,
-                minHeight: 7,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text('${formatBytes(sent)} ${strings.bytesLabel}'),
-                  Text(total == 0 ? '—' : formatBytes(total)),
-                ],
-              ),
-              if (transfer['speedBps'] is num)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Text(
-                    '${formatBytes((transfer['speedBps']! as num).toInt())}/s',
-                    textAlign: TextAlign.end,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: palette.softInk),
+            else if (status == TransferStatus.running)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        strings.currentItem,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: palette.softInk,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        transfer['itemName'] as String? ?? strings.running,
+                        style: theme.textTheme.titleMedium,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 20),
+                      LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 6,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${formatBytes(sent)} ${strings.bytesLabel}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: palette.ink,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            total == 0 ? '—' : formatBytes(total),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: palette.softInk,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (transfer['speedBps'] is num) ...[
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            '${formatBytes((transfer['speedBps']! as num).toInt())}/s',
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: palette.softInk,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-            ] else if (status == TransferStatus.failed)
+              )
+            else if (status == TransferStatus.failed)
               _Notice(
                 icon: Icons.error_outline,
                 title: strings.failed,
                 detail: transfer['message'] as String? ?? '',
               )
-            else if (status == TransferStatus.done) ...[
-              Text(
-                '${summary['items'] ?? 0} ${strings.t('elementi trasferiti', 'items transferred')}',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 5),
-              Text(
-                formatBytes(
-                  summary['bytes'] is num
-                      ? (summary['bytes']! as num).toInt()
-                      : 0,
-                ),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(color: palette.teal),
-              ),
-              if (summary['details'] is List)
-                ...((summary['details']! as List).whereType<String>().map(
-                  (detail) => Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      detail,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall
-                          ?.copyWith(color: palette.softInk),
-                    ),
+            else if (status == TransferStatus.done)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '${summary['items'] ?? 0} ${strings.t('elementi trasferiti', 'items transferred')}',
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        formatBytes(
+                          summary['bytes'] is num
+                              ? (summary['bytes']! as num).toInt()
+                              : 0,
+                        ),
+                        style: theme.textTheme.headlineSmall?.copyWith(
+                          color: palette.teal,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      if (summary['details'] is List)
+                        ...((summary['details']! as List)
+                            .whereType<String>()
+                            .map(
+                              (detail) => Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  detail,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: palette.softInk,
+                                  ),
+                                ),
+                              ),
+                            )),
+                    ],
                   ),
-                )),
-            ] else
-              Center(child: Text(strings.cancelled)),
-            const SizedBox(height: 30),
-            if (status == TransferStatus.idle ||
-                status == TransferStatus.connecting ||
-                status == TransferStatus.running)
+                ),
+              )
+            else
+              _StatusText(
+                icon: Icons.stop_rounded,
+                title: strings.cancelled,
+                detail: strings.t(
+                  'Il trasferimento è stato interrotto',
+                  'The transfer was stopped',
+                ),
+              ),
+            const SizedBox(height: 24),
+            if (active)
               OutlinedButton.icon(
                 onPressed: () => _confirmStop(context),
                 icon: const Icon(Icons.stop_circle_outlined),
                 label: Text(strings.stop),
                 style: OutlinedButton.styleFrom(
                   minimumSize: const Size.fromHeight(52),
-                  foregroundColor: Theme.of(context).colorScheme.error,
+                  foregroundColor: theme.colorScheme.error,
                 ),
               )
             else ...[
@@ -1238,27 +1376,22 @@ class UsbConnectScreen extends StatelessWidget {
     final name = state.usbState['deviceName'] as String?;
     final error = state.usbState['message'] as String?;
     return Scaffold(
-      appBar: _AppBar(title: strings.usb, controller: controller),
+      appBar: _AppBar(
+        title: strings.usb,
+        controller: controller,
+        backTooltip: strings.back,
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Container(
-              height: 180,
-              decoration: BoxDecoration(
-                color: AppPalette.of(context).tealSoft,
-                borderRadius: BorderRadius.circular(24),
+            _StatusText(
+              icon: Icons.cable_rounded,
+              title: strings.t(
+                'Collegamento USB · MTP',
+                'USB connection · MTP',
               ),
-              child: Icon(
-                Icons.cable_rounded,
-                size: 66,
-                color: AppPalette.of(context).teal,
-              ),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              strings.usbIntro,
-              style: Theme.of(context).textTheme.bodyLarge,
+              detail: strings.usbIntro,
             ),
             const SizedBox(height: 24),
             if (status == 'ready') ...[
@@ -1369,6 +1502,7 @@ class ReceivedScreen extends StatelessWidget {
       appBar: _AppBar(
         title: strings.received,
         controller: controller,
+        backTooltip: strings.back,
         bottom: TabBar(
           tabs: [
             Tab(text: strings.sms),
@@ -1446,12 +1580,18 @@ class _ReceivedList extends StatelessWidget {
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: AppPalette.of(context).tealSoft,
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppPalette.of(context).surfaceAlt,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
                     child: Icon(
                       isSms ? Icons.sms_outlined : Icons.call_outlined,
-                      color: AppPalette.of(context).teal,
-                      size: 20,
+                      color: AppPalette.of(context).softInk,
+                      size: 19,
                     ),
                   ),
                   title: Text(
@@ -1481,11 +1621,13 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
     required this.title,
     required this.controller,
     this.showBack = true,
+    this.backTooltip = 'Back',
     this.bottom,
   });
   final String title;
   final AppController controller;
   final bool showBack;
+  final String backTooltip;
   final PreferredSizeWidget? bottom;
 
   @override
@@ -1496,7 +1638,7 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) => AppBar(
     leading: showBack
         ? IconButton(
-            tooltip: 'Back',
+            tooltip: backTooltip,
             onPressed: () => controller.action('goHome'),
             icon: const Icon(Icons.arrow_back_rounded),
           )
@@ -1525,27 +1667,40 @@ class _HomeAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = AppPalette.of(context);
+    final theme = Theme.of(context);
+    final prominentInk = theme.colorScheme.onPrimary;
     return Material(
-      color: prominent ? palette.teal : Theme.of(context).colorScheme.surface,
-      borderRadius: BorderRadius.circular(18),
+      color: prominent ? palette.teal : theme.colorScheme.surface,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 82),
+          constraints: const BoxConstraints(minHeight: 76),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(16),
             border: prominent ? null : Border.all(color: palette.line),
           ),
           child: Row(
             children: [
-              Icon(
-                icon,
-                size: 25,
-                color: prominent ? Colors.white : palette.teal,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: prominent
+                      ? prominentInk.withValues(alpha: .12)
+                      : palette.tealSoft,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  icon,
+                  size: 21,
+                  color: prominent ? prominentInk : palette.teal,
+                ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1553,15 +1708,16 @@ class _HomeAction extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: Theme.of(context).textTheme.titleSmall
-                          ?.copyWith(color: prominent ? Colors.white : null),
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: prominent ? prominentInk : null,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
                       detail,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      style: theme.textTheme.bodySmall?.copyWith(
                         color: prominent
-                            ? Colors.white.withValues(alpha: .82)
+                            ? prominentInk.withValues(alpha: .9)
                             : palette.softInk,
                       ),
                     ),
@@ -1572,7 +1728,7 @@ class _HomeAction extends StatelessWidget {
               Icon(
                 trailing,
                 size: 20,
-                color: prominent ? Colors.white : palette.softInk,
+                color: prominent ? prominentInk : palette.softInk,
               ),
             ],
           ),
@@ -1580,6 +1736,176 @@ class _HomeAction extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CompactAction extends StatelessWidget {
+  const _CompactAction({
+    required this.icon,
+    required this.title,
+    required this.detail,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    onTap: onTap,
+    minLeadingWidth: 28,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    leading: Icon(icon, size: 21, color: AppPalette.of(context).softInk),
+    title: Text(title),
+    subtitle: Text(
+      detail,
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: AppPalette.of(context).softInk),
+    ),
+    trailing: Icon(
+      Icons.arrow_forward_rounded,
+      size: 18,
+      color: AppPalette.of(context).softInk,
+    ),
+  );
+}
+
+class _PhoneLink extends StatelessWidget {
+  const _PhoneLink({
+    required this.firstLabel,
+    required this.secondLabel,
+    this.active = true,
+    this.linkIcon = Icons.swap_horiz_rounded,
+  });
+
+  final String firstLabel;
+  final String secondLabel;
+  final bool active;
+  final IconData linkIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = AppPalette.of(context);
+    final connectionColor = active ? palette.teal : palette.line;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: palette.line),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              _PhoneGlyph(
+                color: connectionColor,
+                surface: active ? palette.tealSoft : palette.surfaceAlt,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(height: 1, color: palette.line),
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: palette.line),
+                        ),
+                        alignment: Alignment.center,
+                        child: Icon(linkIcon, size: 19, color: connectionColor),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              _PhoneGlyph(
+                color: connectionColor,
+                surface: active ? palette.tealSoft : palette.surfaceAlt,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  firstLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: palette.softInk),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  secondLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.end,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(color: palette.softInk),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PhoneGlyph extends StatelessWidget {
+  const _PhoneGlyph({required this.color, required this.surface});
+
+  final Color color;
+  final Color surface;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 38,
+    height: 54,
+    padding: const EdgeInsets.fromLTRB(5, 5, 5, 4),
+    decoration: BoxDecoration(
+      color: Theme.of(context).colorScheme.surface,
+      border: Border.all(color: color, width: 1.5),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Column(
+      children: [
+        Container(
+          width: 9,
+          height: 2,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Expanded(
+          child: Container(
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(3),
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 4,
+          height: 4,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+      ],
+    ),
+  );
 }
 
 class _Notice extends StatelessWidget {
@@ -1604,7 +1930,7 @@ class _Notice extends StatelessWidget {
             onPressed: onPressed,
             style: TextButton.styleFrom(
               padding: EdgeInsets.zero,
-              minimumSize: const Size(48, 40),
+              minimumSize: const Size(48, 48),
             ),
             child: Text(action!),
           )
@@ -1612,24 +1938,46 @@ class _Notice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: palette.tealSoft,
-        borderRadius: BorderRadius.circular(16),
+        color: icon == Icons.error_outline
+            ? Theme.of(context).colorScheme.errorContainer
+            : palette.tealSoft,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: icon == Icons.error_outline
+              ? Theme.of(context).colorScheme.error.withValues(alpha: .18)
+              : palette.line,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: palette.teal),
+          Icon(
+            icon,
+            color: icon == Icons.error_outline
+                ? Theme.of(context).colorScheme.error
+                : palette.teal,
+          ),
           const SizedBox(width: 11),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: Theme.of(context).textTheme.titleSmall),
+                Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: icon == Icons.error_outline
+                        ? Theme.of(context).colorScheme.onErrorContainer
+                        : null,
+                  ),
+                ),
                 const SizedBox(height: 3),
                 Text(
                   detail,
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: palette.softInk),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: icon == Icons.error_outline
+                        ? Theme.of(context).colorScheme.onErrorContainer
+                        : palette.softInk,
+                  ),
                 ),
                 if (actionButton != null) ...[
                   const SizedBox(height: 8),
@@ -1660,8 +2008,17 @@ class _StatusText extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          Icon(icon, size: 25, color: AppPalette.of(context).teal),
-          const SizedBox(width: 13),
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: AppPalette.of(context).surfaceAlt,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 20, color: AppPalette.of(context).teal),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1689,11 +2046,20 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
     child: Column(
       children: [
-        Icon(icon, size: 36, color: AppPalette.of(context).softInk),
-        const SizedBox(height: 12),
+        Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: AppPalette.of(context).surfaceAlt,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          alignment: Alignment.center,
+          child: Icon(icon, size: 23, color: AppPalette.of(context).softInk),
+        ),
+        const SizedBox(height: 14),
         Text(
           message,
           style: Theme.of(context).textTheme.bodyMedium
@@ -1710,7 +2076,7 @@ class _SectionLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: Theme.of(context).textTheme.labelLarge);
+      Text(text, style: Theme.of(context).textTheme.titleSmall);
 }
 
 class _ScopeChip extends StatelessWidget {
@@ -1730,6 +2096,9 @@ class _ScopeChip extends StatelessWidget {
     onSelected: (_) => onTap(),
     showCheckmark: false,
     selectedColor: AppPalette.of(context).tealSoft,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     side: BorderSide(
       color: selected
           ? AppPalette.of(context).teal
@@ -1738,7 +2107,8 @@ class _ScopeChip extends StatelessWidget {
     labelStyle: TextStyle(
       color: selected
           ? AppPalette.of(context).teal
-          : AppPalette.of(context).softInk,
+          : AppPalette.of(context).ink,
+      fontSize: 13,
       fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
     ),
   );

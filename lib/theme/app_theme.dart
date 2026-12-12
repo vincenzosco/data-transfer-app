@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
-  static const ink = Color(0xFF17191E);
-  static const inkSoft = Color(0xFF575D66);
-  static const paper = Color(0xFFF3F2ED);
-  static const surfaceAlt = Color(0xFFE9E7E0);
-  static const hairline = Color(0xFFDCD8CD);
-  static const teal = Color(0xFF0E7A68);
-  static const tealSoft = Color(0xFFD9EFE9);
-  static const amber = Color(0xFF9A5A00);
-  static const amberSoft = Color(0xFFF3E6CE);
+  static const ink = Color(0xFF19231F);
+  static const inkSoft = Color(0xFF58645E);
+  static const paper = Color(0xFFF4F6F2);
+  static const surfaceAlt = Color(0xFFE9EEE9);
+  static const hairline = Color(0xFFD8E0D9);
+  static const teal = Color(0xFF176B5B);
+  static const tealSoft = Color(0xFFDDEDE6);
+  static const amber = Color(0xFF805300);
+  static const amberSoft = Color(0xFFF2E9D6);
   static const danger = Color(0xFFB3261E);
-  static const darkPaper = Color(0xFF101216);
-  static const darkSurface = Color(0xFF171A1F);
-  static const darkAlt = Color(0xFF1F2329);
-  static const darkLine = Color(0xFF2A2F37);
-  static const darkTeal = Color(0xFF35B597);
-  static const darkAmber = Color(0xFFE8A33D);
+  static const darkPaper = Color(0xFF101714);
+  static const darkSurface = Color(0xFF18211D);
+  static const darkAlt = Color(0xFF202B26);
+  static const darkLine = Color(0xFF34443B);
+  static const darkTeal = Color(0xFF61BE9E);
+  static const darkAmber = Color(0xFFF0BB5E);
 }
 
 class AppTheme {
@@ -27,6 +27,7 @@ class AppTheme {
     ink: AppColors.ink,
     softInk: AppColors.inkSoft,
     line: AppColors.hairline,
+    surfaceAlt: AppColors.surfaceAlt,
     teal: AppColors.teal,
     tealSoft: AppColors.tealSoft,
     amber: AppColors.amber,
@@ -37,13 +38,14 @@ class AppTheme {
     brightness: Brightness.dark,
     paper: AppColors.darkPaper,
     surface: AppColors.darkSurface,
-    ink: const Color(0xFFE9EAEC),
-    softInk: const Color(0xFFA8AEB8),
+    ink: const Color(0xFFE8EEE9),
+    softInk: const Color(0xFFADB9B1),
     line: AppColors.darkLine,
+    surfaceAlt: AppColors.darkAlt,
     teal: AppColors.darkTeal,
-    tealSoft: const Color(0xFF12312B),
+    tealSoft: const Color(0xFF1B352B),
     amber: AppColors.darkAmber,
-    amberSoft: const Color(0xFF3A2D12),
+    amberSoft: const Color(0xFF3A301B),
   );
 
   static ThemeData _build({
@@ -53,6 +55,7 @@ class AppTheme {
     required Color ink,
     required Color softInk,
     required Color line,
+    required Color surfaceAlt,
     required Color teal,
     required Color tealSoft,
     required Color amber,
@@ -72,13 +75,101 @@ class AppTheme {
           ? AppColors.danger
           : const Color(0xFFFF8A80),
     );
+    final textTheme = ThemeData(brightness: brightness).textTheme
+        .apply(bodyColor: ink, displayColor: ink, fontFamily: 'Sora')
+        .copyWith(
+          headlineLarge: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 30,
+            height: 1.16,
+            fontWeight: FontWeight.w600,
+          ),
+          headlineMedium: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 26,
+            height: 1.2,
+            fontWeight: FontWeight.w600,
+          ),
+          headlineSmall: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 22,
+            height: 1.25,
+            fontWeight: FontWeight.w600,
+          ),
+          titleLarge: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 20,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+          ),
+          titleMedium: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 16,
+            height: 1.35,
+            fontWeight: FontWeight.w600,
+          ),
+          titleSmall: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 14,
+            height: 1.4,
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 16,
+            height: 1.5,
+          ),
+          bodyMedium: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 14,
+            height: 1.45,
+          ),
+          bodySmall: TextStyle(
+            color: softInk,
+            fontFamily: 'Sora',
+            fontSize: 12,
+            height: 1.45,
+          ),
+          labelLarge: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 14,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+          ),
+          labelMedium: TextStyle(
+            color: ink,
+            fontFamily: 'Sora',
+            fontSize: 12,
+            height: 1.35,
+            fontWeight: FontWeight.w500,
+          ),
+          labelSmall: TextStyle(
+            color: softInk,
+            fontFamily: 'Sora',
+            fontSize: 11,
+            height: 1.35,
+            fontWeight: FontWeight.w500,
+          ),
+        );
+    const controlShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(12)),
+    );
     final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: paper,
       fontFamily: 'Sora',
-      textTheme: ThemeData(brightness: brightness).textTheme
-          .apply(bodyColor: ink, displayColor: ink, fontFamily: 'Sora'),
+      textTheme: textTheme,
+      visualDensity: VisualDensity.standard,
       appBarTheme: AppBarTheme(
         backgroundColor: paper,
         foregroundColor: ink,
@@ -89,7 +180,25 @@ class AppTheme {
           color: ink,
           fontFamily: 'Sora',
           fontSize: 18,
+          height: 1.3,
           fontWeight: FontWeight.w600,
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: controlShape,
+          textStyle: textTheme.labelLarge,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: controlShape,
+          side: BorderSide(color: line),
+          textStyle: textTheme.labelLarge,
         ),
       ),
       cardTheme: CardThemeData(
@@ -99,25 +208,37 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           side: BorderSide(color: line),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
       dividerTheme: DividerThemeData(color: line, thickness: 1, space: 1),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: teal, width: 1.5),
         ),
+      ),
+      tabBarTheme: TabBarThemeData(
+        labelColor: teal,
+        unselectedLabelColor: softInk,
+        labelStyle: textTheme.labelLarge,
+        unselectedLabelStyle: textTheme.labelLarge,
+        indicatorSize: TabBarIndicatorSize.tab,
+        dividerColor: line,
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
@@ -133,6 +254,7 @@ class AppTheme {
           ink: ink,
           softInk: softInk,
           line: line,
+          surfaceAlt: surfaceAlt,
           teal: teal,
           tealSoft: tealSoft,
           amber: amber,
@@ -150,6 +272,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.ink,
     required this.softInk,
     required this.line,
+    required this.surfaceAlt,
     required this.teal,
     required this.tealSoft,
     required this.amber,
@@ -161,6 +284,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color ink;
   final Color softInk;
   final Color line;
+  final Color surfaceAlt;
   final Color teal;
   final Color tealSoft;
   final Color amber;
@@ -176,6 +300,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? ink,
     Color? softInk,
     Color? line,
+    Color? surfaceAlt,
     Color? teal,
     Color? tealSoft,
     Color? amber,
@@ -186,6 +311,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     ink: ink ?? this.ink,
     softInk: softInk ?? this.softInk,
     line: line ?? this.line,
+    surfaceAlt: surfaceAlt ?? this.surfaceAlt,
     teal: teal ?? this.teal,
     tealSoft: tealSoft ?? this.tealSoft,
     amber: amber ?? this.amber,
@@ -201,6 +327,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
           ink: Color.lerp(ink, other.ink, t)!,
           softInk: Color.lerp(softInk, other.softInk, t)!,
           line: Color.lerp(line, other.line, t)!,
+          surfaceAlt: Color.lerp(surfaceAlt, other.surfaceAlt, t)!,
           teal: Color.lerp(teal, other.teal, t)!,
           tealSoft: Color.lerp(tealSoft, other.tealSoft, t)!,
           amber: Color.lerp(amber, other.amber, t)!,

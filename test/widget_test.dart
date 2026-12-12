@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:copia_dati/main.dart';
@@ -10,6 +11,7 @@ class FakeGateway implements AppGateway {
   FakeGateway(this.snapshot);
 
   Map<Object?, Object?> snapshot;
+  final List<(String, Map<String, Object?>?)> calls = [];
   final StreamController<Map<Object?, Object?>> _events =
       StreamController<Map<Object?, Object?>>.broadcast();
 
@@ -23,13 +25,21 @@ class FakeGateway implements AppGateway {
   Future<Object?> invoke(
     String method, [
     Map<String, Object?>? arguments,
-  ]) async => null;
+  ]) async {
+    calls.add((method, arguments));
+    return null;
+  }
 
   Future<void> close() => _events.close();
 }
 
 void main() {
   testWidgets('home exposes the existing transfer flows', (tester) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     final gateway = FakeGateway(const {'screen': 'home', 'language': 'en'});
     await tester.pumpWidget(
       CopiaDatiApp(controller: AppController(gateway: gateway)),
@@ -40,6 +50,56 @@ void main() {
     expect(find.text('Receive data'), findsOneWidget);
     expect(find.text('Connect by USB cable'), findsOneWidget);
     expect(find.text('Received log'), findsOneWidget);
+
+    await tester.tap(find.text('Send data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Receive data'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Connect by USB cable'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Received log'));
+    await tester.pumpAndSettle();
+
+    expect(gateway.calls.map((call) => call.$1), [
+      'startSend',
+      'startReceive',
+      'openUsbMode',
+      'openReceived',
+    ]);
+    await gateway.close();
+  });
+
+  testWidgets('home fits a narrow screen with larger text', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    final gateway = FakeGateway(const {'screen': 'home', 'language': 'en'});
+    await tester.pumpWidget(
+      CopiaDatiApp(controller: AppController(gateway: gateway)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Send data'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await gateway.close();
+  });
+
+  testWidgets('home uses the dark theme without layout errors', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    final gateway = FakeGateway(const {'screen': 'home', 'language': 'en'});
+    await tester.pumpWidget(
+      CopiaDatiApp(controller: AppController(gateway: gateway)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Send data'), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await gateway.close();
   });
 

@@ -1,12 +1,17 @@
 package com.vincenzo.copiadati
 
+import android.Manifest
+import android.content.ContentUris
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Size
 import androidx.activity.result.contract.ActivityResultContracts
@@ -233,7 +238,7 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 "loadThumbnail" -> {
                     val uri = Uri.parse(call.argumentsMap().requiredString("uri"))
-                    val thumbnail = contentResolver.loadThumbnail(uri, Size(128, 128), null)
+                    val thumbnail = loadThumbnailCompat(uri)
                     val stream = ByteArrayOutputStream()
                     thumbnail.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, stream)
                     thumbnail.recycle()
@@ -292,8 +297,8 @@ class MainActivity : FlutterFragmentActivity() {
             "selectedMediaCount" to selectedMedia.size,
             "transfer" to transferState.wireValue(),
             "isSending" to isSending,
-            "receivedSms" to receivedSms,
-            "receivedCalls" to receivedCalls,
+            "receivedSms" to this@MainActivity.receivedSms,
+            "receivedCalls" to this@MainActivity.receivedCalls,
         )
     }
 
@@ -309,6 +314,14 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun openAllFilesSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            if (checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) !=
+                android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE))
+            }
+            return
+        }
         if (Environment.isExternalStorageManager()) return
         val packageUri = Uri.parse("package:$packageName")
         val candidates = buildList {
@@ -321,6 +334,44 @@ class MainActivity : FlutterFragmentActivity() {
         val intent = candidates.firstOrNull { it.resolveActivity(packageManager) != null }
             ?: throw IllegalStateException("No system settings page is available")
         startActivity(intent)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun loadThumbnailCompat(uri: Uri): Bitmap {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            return contentResolver.loadThumbnail(uri, Size(128, 128), null)
+        }
+
+        val mimeType = contentResolver.getType(uri).orEmpty()
+        val id = runCatching { ContentUris.parseId(uri) }.getOrNull()
+        if (id != null && mimeType.startsWith("image/")) {
+            MediaStore.Images.Thumbnails.getThumbnail(
+                contentResolver,
+                id,
+                MediaStore.Images.Thumbnails.MINI_KIND,
+                null,
+            )?.let { return it }
+        }
+        if (id != null && mimeType.startsWith("video/")) {
+            MediaStore.Video.Thumbnails.getThumbnail(
+                contentResolver,
+                id,
+                MediaStore.Video.Thumbnails.MINI_KIND,
+                null,
+            )?.let { return it }
+        }
+
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        check(bounds.outWidth > 0 && bounds.outHeight > 0) { "Unable to read thumbnail" }
+        var sampleSize = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sampleSize > 256) {
+            sampleSize *= 2
+        }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+        return contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, options)
+        } ?: throw IllegalStateException("Unable to read thumbnail")
     }
 
     private fun MethodCall.argumentsMap(): Map<String, Any?> {

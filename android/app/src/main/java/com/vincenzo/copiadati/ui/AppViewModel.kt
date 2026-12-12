@@ -113,6 +113,9 @@ object Permissions {
             add(Manifest.permission.NEARBY_WIFI_DEVICES)
         } else {
             add(Manifest.permission.READ_EXTERNAL_STORAGE)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+                add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
             add(Manifest.permission.ACCESS_FINE_LOCATION)
             add(Manifest.permission.ACCESS_COARSE_LOCATION)
         }
@@ -457,7 +460,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val items = when (scope) {
                     BrowseScope.AllMedia -> repos.queryImagesAndVideos()
                     BrowseScope.Internal ->
-                        repos.queryImagesAndVideos(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                        repos.queryImagesAndVideos(ContentRepositories.PRIMARY_VOLUME_NAME)
 
                     is BrowseScope.Sd -> repos.queryImagesAndVideos(scope.volume)
                     is BrowseScope.Album ->
@@ -859,9 +862,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val drawer = mutableMapOf<BrowseScope, CategoryStat>()
                 drawer[BrowseScope.AllMedia] = repos.imagesVideosStat()
                 drawer[BrowseScope.Internal] =
-                    repos.imagesVideosStat(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    repos.imagesVideosStat(ContentRepositories.PRIMARY_VOLUME_NAME)
                 for (v in vols) {
-                    if (v != MediaStore.VOLUME_EXTERNAL_PRIMARY) {
+                    if (v != ContentRepositories.PRIMARY_VOLUME_NAME) {
                         drawer[BrowseScope.Sd(v)] = repos.imagesVideosStat(v)
                     }
                 }
@@ -903,9 +906,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             val drawer = drawerStats.toMutableMap()
             drawer[BrowseScope.AllMedia] = repos.imagesVideosStat()
             drawer[BrowseScope.Internal] =
-                repos.imagesVideosStat(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                repos.imagesVideosStat(ContentRepositories.PRIMARY_VOLUME_NAME)
             for (v in volumes) {
-                if (v != MediaStore.VOLUME_EXTERNAL_PRIMARY) {
+                if (v != ContentRepositories.PRIMARY_VOLUME_NAME) {
                     drawer[BrowseScope.Sd(v)] = repos.imagesVideosStat(v)
                 }
             }

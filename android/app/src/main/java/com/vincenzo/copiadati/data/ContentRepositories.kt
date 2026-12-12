@@ -1,14 +1,18 @@
 package com.vincenzo.copiadati.data
 
+import android.Manifest
 import android.content.ContentUris
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.provider.CallLog
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds
 import android.provider.MediaStore
 import android.provider.Telephony
+import androidx.core.content.ContextCompat
 import com.vincenzo.copiadati.ui.Language
 import com.vincenzo.copiadati.ui.Strings
 import org.json.JSONArray
@@ -35,7 +39,7 @@ data class AlbumInfo(
     val itemCount: Long,
     val sizeBytes: Long,
 ) {
-    val isSd: Boolean get() = volume != MediaStore.VOLUME_EXTERNAL_PRIMARY
+    val isSd: Boolean get() = volume != ContentRepositories.PRIMARY_VOLUME_NAME
 }
 
 /** A contact ready for serialization. */
@@ -60,35 +64,64 @@ class ContentRepositories(
 
     private val resolver get() = context.contentResolver
 
+    private fun imageUri(volume: String): Uri =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Images.Media.getContentUri(volume)
+        } else {
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        }
+
+    private fun videoUri(volume: String): Uri =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Video.Media.getContentUri(volume)
+        } else {
+            MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        }
+
+    private fun audioUri(volume: String): Uri =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            MediaStore.Audio.Media.getContentUri(volume)
+        } else {
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        }
+
+    private fun filesUri(volume: String): Uri =
+        MediaStore.Files.getContentUri(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) volume else LEGACY_VOLUME_NAME,
+        )
+
     // ---------------------------------------------------------------- Media
 
     /** Names of the external volumes: "external_primary" (internal storage) + any SD cards. */
     fun externalVolumeNames(): List<String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            return listOf(PRIMARY_VOLUME_NAME)
+        }
         return try {
             MediaStore.getExternalVolumeNames(context).toList()
         } catch (e: Exception) {
-            listOf(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            listOf(PRIMARY_VOLUME_NAME)
         }
     }
 
     fun hasRemovableVolume(): Boolean =
-        externalVolumeNames().any { it != MediaStore.VOLUME_EXTERNAL_PRIMARY }
+        externalVolumeNames().any { it != PRIMARY_VOLUME_NAME }
 
     fun queryImages(volume: String? = null): List<MediaItem> = if (volume != null) {
-        queryMedia(MediaStore.Images.Media.getContentUri(volume), TransferCategory.IMAGE)
+        queryMedia(imageUri(volume), TransferCategory.IMAGE)
     } else {
         queryMediaAcrossVolumes(TransferCategory.IMAGE)
     }
 
     fun queryVideos(volume: String? = null): List<MediaItem> = if (volume != null) {
-        queryMedia(MediaStore.Video.Media.getContentUri(volume), TransferCategory.VIDEO)
+        queryMedia(videoUri(volume), TransferCategory.VIDEO)
     } else {
         queryMediaAcrossVolumes(TransferCategory.VIDEO)
     }
 
     fun queryAudio(volume: String? = null): List<MediaItem> = if (volume != null) {
         queryMedia(
-            MediaStore.Audio.Media.getContentUri(volume),
+            audioUri(volume),
             TransferCategory.AUDIO,
             selection = "${MediaStore.Audio.AudioColumns.IS_MUSIC} != 0",
         )
@@ -104,8 +137,8 @@ class ContentRepositories(
         val volumes = if (volume != null) listOf(volume) else externalVolumeNames()
         val result = mutableListOf<MediaItem>()
         for (v in volumes) {
-            result += queryMedia(MediaStore.Images.Media.getContentUri(v), TransferCategory.IMAGE)
-            result += queryMedia(MediaStore.Video.Media.getContentUri(v), TransferCategory.VIDEO)
+            result += queryMedia(imageUri(v), TransferCategory.IMAGE)
+            result += queryMedia(videoUri(v), TransferCategory.VIDEO)
         }
         return result
     }
@@ -115,8 +148,8 @@ class ContentRepositories(
         val volumes = if (volume != null) listOf(volume) else externalVolumeNames()
         val albums = LinkedHashMap<Pair<String, Long>, AlbumInfo>()
         for (v in volumes) {
-            collectBuckets(MediaStore.Images.Media.getContentUri(v), v, albums)
-            collectBuckets(MediaStore.Video.Media.getContentUri(v), v, albums)
+            collectBuckets(imageUri(v), v, albums)
+            collectBuckets(videoUri(v), v, albums)
         }
         return albums.values.sortedWith(compareByDescending<AlbumInfo> { it.itemCount }.thenBy { it.name })
     }
@@ -163,13 +196,13 @@ class ContentRepositories(
     fun queryAlbumItems(volume: String, bucketId: Long): List<MediaItem> {
         val selection = "${MediaStore.MediaColumns.BUCKET_ID}=?"
         val images = queryMedia(
-            MediaStore.Images.Media.getContentUri(volume),
+            imageUri(volume),
             TransferCategory.IMAGE,
             selection = selection,
             selectionArgs = arrayOf(bucketId.toString()),
         )
         val videos = queryMedia(
-            MediaStore.Video.Media.getContentUri(volume),
+            videoUri(volume),
             TransferCategory.VIDEO,
             selection = selection,
             selectionArgs = arrayOf(bucketId.toString()),
@@ -178,7 +211,13 @@ class ContentRepositories(
     }
 
     /** All-files access (required for documents on Android 11+). */
-    fun hasAllFilesAccess(): Boolean = Environment.isExternalStorageManager()
+    fun hasAllFilesAccess(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            ContextCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) ==
+                PackageManager.PERMISSION_GRANTED
+        }
 
     /** Documents (Word, PDF, Excel, text...) on all volumes. Requires all-files access. */
     fun queryDocuments(): List<MediaItem> {
@@ -187,7 +226,7 @@ class ContentRepositories(
         val selection = DOC_MIMES.joinToString(" OR ") { "${MediaStore.MediaColumns.MIME_TYPE}=?" }
         val args = DOC_MIMES.toTypedArray()
         for (volume in externalVolumeNames()) {
-            val collection = MediaStore.Files.getContentUri(volume)
+            val collection = filesUri(volume)
             resolver.query(collection, DOC_PROJECTION, selection, args, null)?.use { c ->
                 val idCol = c.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
                 val nameCol = c.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
@@ -220,10 +259,10 @@ class ContentRepositories(
         val result = mutableListOf<MediaItem>()
         for (volume in externalVolumeNames()) {
             val collection = when (category) {
-                TransferCategory.IMAGE -> MediaStore.Images.Media.getContentUri(volume)
-                TransferCategory.VIDEO -> MediaStore.Video.Media.getContentUri(volume)
-                TransferCategory.AUDIO -> MediaStore.Audio.Media.getContentUri(volume)
-                else -> MediaStore.Files.getContentUri(volume)
+                TransferCategory.IMAGE -> imageUri(volume)
+                TransferCategory.VIDEO -> videoUri(volume)
+                TransferCategory.AUDIO -> audioUri(volume)
+                else -> filesUri(volume)
             }
             result += queryMedia(collection, category, selection = selection)
         }
@@ -287,8 +326,8 @@ class ContentRepositories(
         var count = 0L
         var totalSize = 0L
         for (v in volumes) {
-            val img = stat(MediaStore.Images.Media.getContentUri(v))
-            val vid = stat(MediaStore.Video.Media.getContentUri(v))
+            val img = stat(imageUri(v))
+            val vid = stat(videoUri(v))
             count += img.count + vid.count
             totalSize += img.sizeBytes + vid.sizeBytes
         }
@@ -472,6 +511,9 @@ class ContentRepositories(
     }
 
     companion object {
+        const val PRIMARY_VOLUME_NAME = "external_primary"
+        private const val LEGACY_VOLUME_NAME = "external"
+
         private val DOC_PROJECTION = arrayOf(
             MediaStore.MediaColumns._ID,
             MediaStore.MediaColumns.DISPLAY_NAME,

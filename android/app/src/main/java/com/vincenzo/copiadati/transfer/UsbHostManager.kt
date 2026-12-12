@@ -12,6 +12,7 @@ import android.mtp.MtpConstants
 import android.mtp.MtpDevice
 import android.mtp.MtpObjectInfo
 import android.os.ParcelFileDescriptor
+import androidx.core.content.ContextCompat
 import com.vincenzo.copiadati.data.TransferCategory
 import com.vincenzo.copiadati.ui.Strings
 import java.io.File
@@ -55,27 +56,36 @@ class UsbHostManager(
     private var connection: UsbDeviceConnection? = null
     private var receiverRegistered = false
 
-    private val receiver = object : BroadcastReceiver() {
+    private val attachReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            when (intent.action) {
-                UsbManager.ACTION_USB_DEVICE_ATTACHED -> refresh()
-                ACTION_USB_PERMISSION -> {
-                    val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                    listener?.onPermissionResult(granted)
-                    if (granted) refresh()
-                }
-            }
+            if (intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) refresh()
+        }
+    }
+
+    private val permissionReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != ACTION_USB_PERMISSION) return
+            val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+            listener?.onPermissionResult(granted)
+            if (granted) refresh()
         }
     }
 
     fun start(listener: Listener) {
         this.listener = listener
         if (!receiverRegistered) {
-            val filter = IntentFilter().apply {
-                addAction(UsbManager.ACTION_USB_DEVICE_ATTACHED)
-                addAction(ACTION_USB_PERMISSION)
-            }
-            context.registerReceiver(receiver, filter)
+            ContextCompat.registerReceiver(
+                context,
+                attachReceiver,
+                IntentFilter(UsbManager.ACTION_USB_DEVICE_ATTACHED),
+                ContextCompat.RECEIVER_EXPORTED,
+            )
+            ContextCompat.registerReceiver(
+                context,
+                permissionReceiver,
+                IntentFilter(ACTION_USB_PERMISSION),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
             receiverRegistered = true
         }
         refresh()
@@ -84,7 +94,8 @@ class UsbHostManager(
     fun stop() {
         listener = null
         if (receiverRegistered) {
-            runCatching { context.unregisterReceiver(receiver) }
+            runCatching { context.unregisterReceiver(attachReceiver) }
+            runCatching { context.unregisterReceiver(permissionReceiver) }
             receiverRegistered = false
         }
         closeMtp()
@@ -110,7 +121,7 @@ class UsbHostManager(
         val pi = PendingIntent.getBroadcast(
             context,
             0,
-            Intent(ACTION_USB_PERMISSION),
+            Intent(ACTION_USB_PERMISSION).setPackage(context.packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         usbManager.requestPermission(device, pi)

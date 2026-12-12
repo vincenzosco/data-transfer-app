@@ -4,6 +4,8 @@ import android.content.ContentProviderOperation
 import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
 import android.provider.ContactsContract
 import android.provider.ContactsContract.CommonDataKinds
 import android.provider.MediaStore
@@ -11,6 +13,7 @@ import com.vincenzo.copiadati.ui.Strings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
+import java.io.File
 import java.io.InputStream
 
 /**
@@ -32,10 +35,28 @@ class ContentImporters(
         input: InputStream,
     ): Uri? = withContext(Dispatchers.IO) {
         val collection = when (category) {
-            TransferCategory.IMAGE -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            TransferCategory.VIDEO -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            TransferCategory.AUDIO -> MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
-            TransferCategory.DOCUMENTS -> MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            TransferCategory.IMAGE -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Images.Media.getContentUri(ContentRepositories.PRIMARY_VOLUME_NAME)
+            } else {
+                MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+            }
+            TransferCategory.VIDEO -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Video.Media.getContentUri(ContentRepositories.PRIMARY_VOLUME_NAME)
+            } else {
+                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+            }
+            TransferCategory.AUDIO -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                MediaStore.Audio.Media.getContentUri(ContentRepositories.PRIMARY_VOLUME_NAME)
+            } else {
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+            }
+            TransferCategory.DOCUMENTS -> MediaStore.Files.getContentUri(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentRepositories.PRIMARY_VOLUME_NAME
+                } else {
+                    "external"
+                },
+            )
             else -> return@withContext null
         }
         val relativePath = when (category) {
@@ -49,16 +70,30 @@ class ContentImporters(
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, safeName)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType ?: "application/octet-stream")
-            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
-            put(MediaStore.MediaColumns.IS_PENDING, 1)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+                put(MediaStore.MediaColumns.IS_PENDING, 1)
+            } else {
+                val legacyDirectory = relativePath.substringBefore('/')
+                val directory = File(
+                    Environment.getExternalStoragePublicDirectory(legacyDirectory),
+                    "CopiaDati",
+                )
+                if (!directory.exists() && !directory.mkdirs()) {
+                    throw IllegalStateException(strings().writeStreamFailed)
+                }
+                put(MediaStore.MediaColumns.DATA, File(directory, safeName).absolutePath)
+            }
         }
         val uri = resolver.insert(collection, values) ?: return@withContext null
         try {
             resolver.openOutputStream(uri)?.use { out ->
                 input.copyTo(out, 256 * 1024)
             } ?: throw IllegalStateException(strings().writeStreamFailed)
-            val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
-            resolver.update(uri, done, null, null)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val done = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+                resolver.update(uri, done, null, null)
+            }
             uri
         } catch (e: Exception) {
             resolver.delete(uri, null, null)
