@@ -59,30 +59,25 @@ A few things that matter when you are moving gigabytes of stuff:
 
 ## Install
 
-There is no published APK yet, so you build it yourself. It takes a few minutes and you only do it once per phone (the same APK works for both).
+There is no published APK yet, so you build it yourself. The same APK works on both phones.
 
-**Android Studio** (easiest): open the project, plug in a phone with USB debugging, press *Run*. Repeat for the second phone.
-
-**Command line**: this needs JDK 21 and a phone connected with USB debugging on.
+**Requirements:** Flutter (Dart 3.13.7 or newer), JDK 21 and Android SDK for API 36.
 
 ```
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+flutter pub get
+flutter build apk --debug
+adb install build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-You should see the app open on the phone with three actions on the home screen: *Send data*, *Receive data*, *Connect via USB cable*.
-
-<details>
-<summary><strong>Want to run the tests first?</strong> They need no device.</summary>
-<br>
+For local checks, run the Flutter analyzer and widget/model tests, followed by the Android transfer-engine unit tests:
 
 ```
-./gradlew testDebugUnitTest
+flutter analyze
+flutter test
+cd android && ./gradlew testDebugUnitTest
 ```
 
-The tests speak the transfer protocol over loopback TCP sockets: many files must arrive byte-for-byte identical, a cancelled transfer must abort on both sides, an unknown file size must be rejected, and the handshake must accept the right pairing code and reject a wrong one.
-
-</details>
+The tests cover Flutter snapshot parsing, formatting and key screens, as well as the native transfer protocol over loopback TCP sockets.
 
 ## Use it
 
@@ -180,5 +175,5 @@ That is Android being strict: third-party apps can't write SMS and calls into th
 
 - [Italian version](README.it.md)
 - License: MIT, see [`LICENSE`](LICENSE).
-- Built with Kotlin and Jetpack Compose (Material 3): Wi-Fi Direct and a small binary TCP protocol for the transfer, MediaStore queries for browsing, ZXing for the QR code, Room for the received log, the USB host API (MTP) for the cable.
-- Source layout: `app/src/main/java/com/vincenzo/copiadati` (`transfer/` for the network and cable code, `data/` for content and imports, `ui/` for the screens).
+- Built with Flutter and Dart for the interface, with a Kotlin Android bridge that reuses the existing transfer engine, Wi-Fi Direct, TCP protocol, MediaStore browsing, QR generation, Room database and USB host (MTP) support.
+- Source layout: `lib/` for the Flutter screens and state; `android/app/src/main/java/com/vincenzo/copiadati` for the platform bridge and native transfer engine.

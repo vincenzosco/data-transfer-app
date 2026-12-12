@@ -59,30 +59,25 @@ Qualche dettaglio che conta quando si spostano gigabyte di roba:
 
 ## Installazione
 
-Non ci sono APK pubblicati, quindi te lo compili da solo. Servono pochi minuti e lo fai una volta per telefono (la stessa APK va bene per entrambi).
+Non ci sono APK pubblicati, quindi puoi compilarlo in locale. Lo stesso APK va bene per entrambi i telefoni.
 
-**Android Studio** (il modo più semplice): apri il progetto, collega un telefono con debug USB attivo, premi *Run*. Ripeti per il secondo telefono.
-
-**Riga di comando**: serve JDK 21 e un telefono collegato con debug USB attivo.
+**Requisiti:** Flutter (Dart 3.13.7 o successivo), JDK 21 e Android SDK per API 36.
 
 ```
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+flutter pub get
+flutter build apk --debug
+adb install build/app/outputs/flutter-apk/app-debug.apk
 ```
 
-L'app si apre sul telefono con tre azioni nella schermata iniziale: *Invia dati*, *Ricevi dati*, *Collega via cavo USB*.
-
-<details>
-<summary><strong>Vuoi prima eseguire i test?</strong> Non serve nessun dispositivo.</summary>
-<br>
+Per i controlli locali, esegui l'analisi e i test Flutter, poi i test unitari del motore di trasferimento Android:
 
 ```
-./gradlew testDebugUnitTest
+flutter analyze
+flutter test
+cd android && ./gradlew testDebugUnitTest
 ```
 
-I test parlano il protocollo di trasferimento su socket TCP in loopback: molti file devono arrivare identici byte per byte, un trasferimento annullato deve fermarsi su entrambi i lati, una dimensione file sconosciuta deve essere rifiutata, e l'handshake deve accettare il codice giusto e rifiutarne uno sbagliato.
-
-</details>
+I test coprono parsing dello snapshot, formattazione e schermate principali Flutter, oltre al protocollo nativo su socket TCP in loopback.
 
 ## Come si usa
 
@@ -180,5 +175,5 @@ Tieni fermo il telefono e riprova, oppure digita le sei cifre a mano. Se il perm
 
 - [Versione inglese](README.md)
 - Licenza: MIT, vedi [`LICENSE`](LICENSE).
-- Scritto in Kotlin con Jetpack Compose (Material 3): Wi-Fi Direct e un piccolo protocollo TCP binario per il trasferimento, query MediaStore per l'esplorazione, ZXing per il QR code, Room per il registro ricevuto, USB host API (MTP) per il cavo.
-- Struttura del codice: `app/src/main/java/com/vincenzo/copiadati` (`transfer/` per rete e cavo, `data/` per contenuti e importazioni, `ui/` per le schermate).
+- Interfaccia realizzata in Flutter e Dart; il bridge Android in Kotlin riutilizza il motore di trasferimento, Wi-Fi Direct, protocollo TCP, MediaStore, generazione QR, database Room e supporto USB host (MTP) già esistenti.
+- Struttura del codice: `lib/` contiene schermate e stato Flutter; `android/app/src/main/java/com/vincenzo/copiadati` contiene bridge e motore Android.
