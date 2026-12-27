@@ -42,10 +42,16 @@ class _CopiaDatiAppState extends State<CopiaDatiApp> {
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: ThemeMode.system,
-        home: AppRouter(
-          controller: widget.controller,
-          state: state,
-          strings: strings,
+        home: PopScope(
+          canPop: state.screen == AppScreen.home,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop) widget.controller.action('goHome');
+          },
+          child: AppRouter(
+            controller: widget.controller,
+            state: state,
+            strings: strings,
+          ),
         ),
       );
     },

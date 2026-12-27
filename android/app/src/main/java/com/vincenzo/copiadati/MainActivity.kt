@@ -14,6 +14,7 @@ import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Size
+import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.ViewModelProvider
 import androidx.compose.runtime.snapshots.SnapshotStateObserver
@@ -119,6 +120,7 @@ class MainActivity : FlutterFragmentActivity() {
         if (::viewModel.isInitialized) {
             viewModel.refreshPermissions()
             viewModel.refreshAllFilesAccess()
+            updateKeepScreenOn()
             emitState()
         }
     }
@@ -128,7 +130,18 @@ class MainActivity : FlutterFragmentActivity() {
         stateObserver.clear(this)
         pendingQrResult?.success(null)
         pendingQrResult = null
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         super.onDestroy()
+    }
+
+    /** Keeps both phones' screens awake while a transfer is connecting or running. */
+    private fun updateKeepScreenOn() {
+        if (!::viewModel.isInitialized) return
+        if (viewModel.isTransferActive) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
     }
 
     private fun handleMethod(call: MethodCall, result: MethodChannel.Result) {
@@ -307,6 +320,7 @@ class MainActivity : FlutterFragmentActivity() {
             mainHandler.post(::emitState)
             return
         }
+        updateKeepScreenOn()
         if (eventSink == null) return
         stateObserver.observeReads(this, stateChanged) {
             eventSink?.success(snapshot())

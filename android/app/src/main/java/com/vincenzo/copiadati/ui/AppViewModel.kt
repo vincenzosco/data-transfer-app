@@ -35,6 +35,7 @@ import com.vincenzo.copiadati.transfer.UsbMediaFile
 import com.vincenzo.copiadati.transfer.WifiDirectManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import java.io.ByteArrayInputStream
@@ -206,6 +207,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var connectedInfo: WifiP2pInfo? = null
     private var currentSession: TransferEngine.ConnectedSession? = null
     private var pairingCode: String = ""
+    private var networkReceiveJob: Job? = null
+    private var p2pSessionJob: Job? = null
+    private var p2pConnectTimeoutJob: Job? = null
+
+    /** True while data is actually moving (Wi-Fi or USB): keeps the screen awake. */
+    val isTransferActive: Boolean
+        get() = transferState is TransferUiState.Connecting ||
+            transferState is TransferUiState.Running
 
     // Content selection (data categories and USB copy)
     var stats by mutableStateOf<Map<TransferCategory, CategoryStat>>(emptyMap())
@@ -300,6 +309,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             connectNetworkPeer(peer, code)
         } else {
             wifi.connectTo(peer)
+            scheduleP2pConnectTimeout()
+        }
+    }
+
+    /**
+     * A Wi-Fi Direct connect request can be accepted by the framework without
+     * the group ever forming: clear the spinner after a bounded wait (BUG-506).
+     */
+    private fun scheduleP2pConnectTimeout() {
+        p2pConnectTimeoutJob?.cancel()
+        p2pConnectTimeoutJob = viewModelScope.launch {
+            delay(P2P_CONNECT_TIMEOUT_MS)
+            if (isConnecting && currentSession == null) {
+                isConnecting = false
+                discoveryError = strings.connectionFailed
+                updatePeers()
+            }
         }
     }
 
@@ -411,6 +437,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun goHome() {
+        networkReceiveJob?.cancel()
+        networkReceiveJob = null
+        p2pSessionJob?.cancel()
+        p2pSessionJob = null
+        p2pConnectTimeoutJob?.cancel()
+        p2pConnectTimeoutJob = null
         engine.cancel()
         currentSession?.close()
         currentSession = null
@@ -600,6 +632,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun clearReceivedCalls() = viewModelScope.launch { db.dao().clearCalls() }
 
     override fun onCleared() {
+        networkReceiveJob?.cancel()
+        p2pSessionJob?.cancel()
+        p2pConnectTimeoutJob?.cancel()
         wifi.stop()
         network.stop()
         usb.stop()
@@ -618,6 +653,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     private fun startWifi() {
+        networkReceiveJob?.cancel()
+        networkReceiveJob = null
+        p2pSessionJob?.cancel()
+        p2pSessionJob = null
+        p2pConnectTimeoutJob?.cancel()
+        p2pConnectTimeoutJob = null
         discoveryError = null
         networkNotice = null
         isConnecting = false
@@ -633,6 +674,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             override fun onConnectionInfo(info: WifiP2pInfo) {
+                p2pConnectTimeoutJob?.cancel()
+                p2pConnectTimeoutJob = null
                 isConnecting = false
                 connectedInfo = info
                 onGroupFormed()
@@ -643,6 +686,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             override fun onError(message: String) {
+                p2pConnectTimeoutJob?.cancel()
+                p2pConnectTimeoutJob = null
                 discoveryError = message
                 isConnecting = false
             }
@@ -701,34 +746,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * for the data, exactly like the Wi-Fi Direct path.
      */
     private fun startNetworkReceive() {
-        viewModelScope.launch {
-            try {
-                val session = engine.listen(
-                    myName = myDeviceName,
-                    myIntent = TransferIntent.RECEIVE,
-                    pairingCodeProvider = {
-                        if (receiveCodeExpired) generatePairingCode()
-                        receiveCode
-                    },
-                )
-                if (currentIntent !== TransferIntent.RECEIVE) {
-                    session.close()
+        networkReceiveJob?.cancel()
+        networkReceiveJob = viewModelScope.launch {
+            // Keep re-arming the listener: a timeout or a failed handshake must
+            // not leave the receive screen showing "listening" with no socket.
+            while (currentIntent == TransferIntent.RECEIVE && screen == Screen.ConnectReceive) {
+                if (currentSession != null) return@launch
+                try {
+                    val session = engine.listen(
+                        myName = myDeviceName,
+                        myIntent = TransferIntent.RECEIVE,
+                        pairingCodeProvider = {
+                            if (receiveCodeExpired) generatePairingCode()
+                            receiveCode
+                        },
+                    )
+                    if (currentIntent !== TransferIntent.RECEIVE || currentSession != null) {
+                        session.close()
+                        return@launch
+                    }
+                    currentSession = session
+                    peerName = session.peerName
+                    discoveryError = null
+                    screen = Screen.Transfer
+                    startReceiving(session)
                     return@launch
+                } catch (e: TransferProtocol.TransferCancelledException) {
+                    if (currentIntent !== TransferIntent.RECEIVE) return@launch
+                    if (screen == Screen.ConnectReceive) {
+                        discoveryError = strings.transferCancelledMessage
+                    }
+                    return@launch
+                } catch (e: TransferException) {
+                    if (currentIntent !== TransferIntent.RECEIVE) return@launch
+                    if (screen == Screen.ConnectReceive) {
+                        discoveryError = e.message ?: strings.connectionFailed
+                    }
+                } catch (e: Exception) {
+                    if (currentIntent !== TransferIntent.RECEIVE) return@launch
+                    if (screen == Screen.ConnectReceive) {
+                        discoveryError = strings.connectionFailedDetail(e.message ?: "error")
+                    }
                 }
-                currentSession = session
-                peerName = session.peerName
-                screen = Screen.Transfer
-                startReceiving(session)
-            } catch (e: TransferProtocol.TransferCancelledException) {
-                if (screen == Screen.ConnectReceive) discoveryError = strings.transferCancelledMessage
-            } catch (e: TransferException) {
-                if (screen == Screen.ConnectReceive) {
-                    discoveryError = e.message ?: strings.connectionFailed
-                }
-            } catch (e: Exception) {
-                if (screen == Screen.ConnectReceive) {
-                    discoveryError = strings.connectionFailedDetail(e.message ?: "error")
-                }
+                delay(300)
             }
         }
     }
@@ -747,12 +807,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     myIntent = TransferIntent.SEND,
                     pairingCode = code,
                 )
-                if (currentIntent !== TransferIntent.SEND) {
+                if (currentIntent !== TransferIntent.SEND || currentSession != null) {
                     session.close()
                     return@launch
                 }
                 currentSession = session
                 peerName = session.peerName
+                discoveryError = null
                 screen = Screen.SelectContent
                 loadBrowseData()
             } catch (e: TransferProtocol.TransferCancelledException) {
@@ -774,30 +835,36 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private fun onGroupFormed() {
         val info = connectedInfo ?: return
         val intent = currentIntent ?: return
-        viewModelScope.launch {
+        if (currentSession != null || p2pSessionJob?.isActive == true) return
+        p2pSessionJob = viewModelScope.launch {
             // If the user went back in the meantime, the session is obsolete:
             // close it and give up without touching the current navigation.
-            if (currentIntent !== intent) return@launch
+            if (currentIntent !== intent || currentSession != null) return@launch
             try {
-                // The pairing code expires after a few minutes: if it has already
-                // expired, generate a fresh one so a stale code can never complete
-                // the handshake (the peer's old code will simply be rejected).
-                if (intent == TransferIntent.RECEIVE && receiveCodeExpired) {
-                    generatePairingCode()
-                }
-                // The sender uses the code entered/scanned, the receiver its own
-                // code shown on screen: the handshake compares them.
-                val myCode = when (intent) {
-                    TransferIntent.SEND -> pairingCode
-                    TransferIntent.RECEIVE -> receiveCode
-                }
-                val session = engine.connect(info, myDeviceName, intent, myCode)
-                if (currentIntent !== intent) {
+                // The pairing code expires after a few minutes: the engine asks
+                // for it right before the handshake (after accept/connect), so
+                // an expired code is regenerated and a stale snapshot can never
+                // complete a handshake (BUG-501). The sender keeps the code
+                // entered/scanned by the user, the receiver its own on-screen code.
+                val session = engine.connect(
+                    info = info,
+                    myName = myDeviceName,
+                    myIntent = intent,
+                    pairingCode = if (intent == TransferIntent.SEND) pairingCode else receiveCode,
+                    pairingCodeProvider = {
+                        if (intent == TransferIntent.RECEIVE && receiveCodeExpired) {
+                            generatePairingCode()
+                        }
+                        if (intent == TransferIntent.RECEIVE) receiveCode else pairingCode
+                    },
+                )
+                if (currentIntent !== intent || currentSession != null) {
                     session.close()
                     return@launch
                 }
                 currentSession = session
                 peerName = session.peerName
+                discoveryError = null
                 when (intent) {
                     TransferIntent.SEND -> {
                         screen = Screen.SelectContent
@@ -1184,5 +1251,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
         /** Pairing codes are only valid for this long, then they expire. */
         private const val PAIRING_CODE_TTL_MS = 5 * 60_000L
+
+        /** Maximum wait for a Wi-Fi Direct group to form after a connect request. */
+        private const val P2P_CONNECT_TIMEOUT_MS = 30_000L
     }
 }

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.net.wifi.p2p.WifiP2pConfig
 import android.net.wifi.p2p.WifiP2pDevice
 import android.net.wifi.p2p.WifiP2pInfo
@@ -45,12 +46,15 @@ class WifiDirectManager(
         context.getSystemService(Context.WIFI_P2P_SERVICE) as? WifiP2pManager
 
     /** Whether the device reports any Wi-Fi Direct support. */
-    val isSupported: Boolean get() = manager != null
+    val isSupported: Boolean
+        get() = manager != null &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_WIFI_DIRECT)
 
     private var channel: WifiP2pManager.Channel? = null
     private var listener: Listener? = null
     private var registered = false
     private var discovering = false
+    private var unsupported = false
     private var lastPeers = mutableListOf<WifiP2pDevice>()
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -70,6 +74,8 @@ class WifiDirectManager(
                     val state = intent.getIntExtra(WifiP2pManager.EXTRA_WIFI_STATE, -1)
                     if (state != WifiP2pManager.WIFI_P2P_STATE_ENABLED) {
                         listener?.onWifiDirectUnavailable()
+                    } else if (!unsupported) {
+                        startDiscoveryLoop()
                     }
                 }
 
@@ -92,7 +98,10 @@ class WifiDirectManager(
 
     fun start(listener: Listener) {
         this.listener = listener
-        val mgr = manager ?: run {
+        unsupported = false
+        val mgr = manager
+        if (mgr == null || !isSupported) {
+            unsupported = true
             listener.onWifiDirectUnsupported()
             return
         }
@@ -117,6 +126,7 @@ class WifiDirectManager(
 
     fun stop() {
         discovering = false
+        unsupported = false
         mainHandler.removeCallbacks(discoveryRunnable)
         if (registered) {
             runCatching { context.unregisterReceiver(receiver) }
@@ -135,6 +145,7 @@ class WifiDirectManager(
     fun startDiscoveryLoop() {
         val mgr = manager ?: return
         val ch = channel ?: return
+        if (unsupported) return
         if (!discovering) {
             discovering = true
             mainHandler.post(discoveryRunnable)
@@ -144,11 +155,15 @@ class WifiDirectManager(
     private fun discoverOnce() {
         val mgr = manager ?: return
         val ch = channel ?: return
+        if (unsupported) return
         try {
             mgr.discoverPeers(ch, object : WifiP2pManager.ActionListener {
                 override fun onSuccess() = Unit
                 override fun onFailure(reason: Int) {
                     if (reason == WifiP2pManager.P2P_UNSUPPORTED) {
+                        unsupported = true
+                        discovering = false
+                        mainHandler.removeCallbacks(discoveryRunnable)
                         listener?.onWifiDirectUnsupported()
                     } else if (reason == WifiP2pManager.BUSY) {
                         // Retry on the next loop.

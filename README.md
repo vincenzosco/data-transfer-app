@@ -15,9 +15,9 @@
 
 <p align="center">
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square" alt="Android 11 and newer"></a>
-  <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-0E7A68?style=flat-square" alt="Connects over Wi-Fi Direct, the shared Wi-Fi network or a USB cable">
-  <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-0E7A68?style=flat-square" alt="Interface in Italian and English">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E7A68?style=flat-square" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-1D4E80?style=flat-square" alt="Connects over Wi-Fi Direct, the shared Wi-Fi network or a USB cable">
+  <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-1D4E80?style=flat-square" alt="Interface in Italian and English">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1D4E80?style=flat-square" alt="MIT license"></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Copia Dati runs on Android 11 and newer and moves your content from the old phon
 
 | Home | Pairing (receiver) | Gallery browse | Transfer in progress | Received log |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Home screen with the three main actions](screenshots/home.png) | ![Receive screen with a six-digit pairing code and its QR code](screenshots/receive.png) | ![Gallery browser with albums and item counts](screenshots/gallery.png) | ![Transfer screen with the current file and progress](screenshots/transfer.png) | ![Received log listing imported SMS](screenshots/received.png) |
+| ![Home screen with the send and receive actions, USB cable and received log](screenshots/home.png) | ![Receive screen with a six-digit pairing code and its QR code](screenshots/receive.png) | ![Gallery browser with albums and item counts](screenshots/gallery.png) | ![Transfer screen with the current file and progress](screenshots/transfer.png) | ![Received log listing imported SMS](screenshots/received.png) |
 
 <details>
 <summary><strong>Dark mode</strong> The same screens with the dark theme.</summary>
@@ -52,7 +52,9 @@ Copia Dati runs on Android 11 and newer and moves your content from the old phon
 A few things that matter when you are moving gigabytes of stuff:
 
 - The receiver shows a six-digit code and a QR code that expire after five minutes. The handshake checks the code on both sides, so an old code is always rejected.
+- The whole connection is encrypted: an ephemeral ECDH handshake bound to the pairing code sets up AES-256-GCM authenticated streams, and the code itself never travels in clear.
 - When Wi-Fi Direct is not available, the app looks for the other phone on the shared Wi-Fi network (mDNS) and connects there. Same app, no setting to change.
+- If the link drops mid-transfer, both phones reconnect automatically and resume from the bytes already saved instead of starting the files over. Screens stay awake while a transfer is connecting or running.
 - Selection is per file: real thumbnails, sort by date or size, live counts and sizes for every album, and a summary grouped by destination folder.
 - Documents are read from every volume (internal storage, SD card) and saved into `Documents/CopiaDati`.
 - Photos and videos are picked from every album on every volume, internal storage and SD card included.

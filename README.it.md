@@ -15,9 +15,9 @@
 
 <p align="center">
   <a href="https://developer.android.com/about/versions/11"><img src="https://img.shields.io/badge/Android-API%2030%2B-3DDC84?style=flat-square" alt="Android 11 e successivi"></a>
-  <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-0E7A68?style=flat-square" alt="Collegamento via Wi-Fi Direct, rete Wi-Fi condivisa o cavo USB">
-  <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-0E7A68?style=flat-square" alt="Interfaccia in italiano e inglese">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0E7A68?style=flat-square" alt="Licenza MIT"></a>
+  <img src="https://img.shields.io/badge/link-Wi--Fi%20Direct%20%C2%B7%20Wi--Fi%20%C2%B7%20USB-1D4E80?style=flat-square" alt="Collegamento via Wi-Fi Direct, rete Wi-Fi condivisa o cavo USB">
+  <img src="https://img.shields.io/badge/UI-Italiano%20%C2%B7%20English-1D4E80?style=flat-square" alt="Interfaccia in italiano e inglese">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1D4E80?style=flat-square" alt="Licenza MIT"></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Copia Dati gira su Android 11 e successivi e sposta i tuoi contenuti dal telefon
 
 | Home | Abbinamento (ricevente) | Esplora galleria | Trasferimento in corso | Registro ricevuto |
 |:---:|:---:|:---:|:---:|:---:|
-| ![Schermata iniziale con le tre azioni principali](screenshots/home.png) | ![Schermata Ricevi con codice di abbinamento a sei cifre e relativo QR code](screenshots/receive.png) | ![Esplorazione della galleria con raccolte e conteggi](screenshots/gallery.png) | ![Schermata di trasferimento con file corrente e avanzamento](screenshots/transfer.png) | ![Registro ricevuto con gli SMS importati](screenshots/received.png) |
+| ![Schermata iniziale con le azioni Invia e Ricevi, cavo USB e registro ricevuto](screenshots/home.png) | ![Schermata Ricevi con codice di abbinamento a sei cifre e relativo QR code](screenshots/receive.png) | ![Esplorazione della galleria con raccolte e conteggi](screenshots/gallery.png) | ![Schermata di trasferimento con file corrente e avanzamento](screenshots/transfer.png) | ![Registro ricevuto con gli SMS importati](screenshots/received.png) |
 
 <details>
 <summary><strong>Modalità scura</strong> Le stesse schermate con il tema scuro.</summary>
@@ -52,7 +52,9 @@ Copia Dati gira su Android 11 e successivi e sposta i tuoi contenuti dal telefon
 Qualche dettaglio che conta quando si spostano gigabyte di roba:
 
 - Il ricevente mostra un codice a sei cifre e un QR code che scadono dopo cinque minuti. L'handshake verifica il codice su entrambi i lati, quindi un codice vecchio viene sempre rifiutato.
+- Tutta la connessione è cifrata: un handshake ECDH effimero legato al codice di abbinamento stabilisce flussi AES-256-GCM autenticati, e il codice non viaggia mai in chiaro.
 - Quando Wi-Fi Direct non c'è, l'app cerca l'altro telefono sulla rete Wi-Fi condivisa (mDNS) e si collega lì. Stessa app, nessuna impostazione da cambiare.
+- Se la connessione cade a metà trasferimento, i due telefoni si ricollegano da soli e riprendono dai byte già salvati invece di ricominciare i file da capo. Gli schermi restano accesi mentre il trasferimento si collega o è in corso.
 - La selezione è per singolo file: miniature reali, ordinamento per data o dimensione, conteggi e dimensioni aggiornati per ogni raccolta, e un riepilogo raggruppato per cartella di destinazione.
 - I documenti si leggono da ogni volume (memoria interna, scheda SD) e finiscono in `Documents/CopiaDati`.
 - Foto e video si scelgono da ogni raccolta su ogni volume, scheda SD compresa.

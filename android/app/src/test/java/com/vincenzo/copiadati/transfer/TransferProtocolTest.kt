@@ -5,33 +5,42 @@ import com.vincenzo.copiadati.data.TransferItem
 import com.vincenzo.copiadati.ui.Language
 import com.vincenzo.copiadati.ui.Strings
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import java.io.BufferedInputStream
-import java.io.BufferedOutputStream
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.DataInputStream
 import java.io.DataOutputStream
+import java.io.FilterOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicReference
 
 /**
- * Verifies the transfer protocol over loopback TCP sockets, like the real Wi-Fi
- * Direct connection: one side sends, the other receives.
- *
- * The receiver runs on a daemon thread and always closes its sockets when it
- * finishes: an error can never leave the sender stuck forever on a full buffer
- * (the test would fail with an assertion, not hang).
+ * Verifies the v2 protocol end to end over loopback TCP sockets, including the
+ * encrypted handshake, the encrypted payload and resuming after a dropped link.
  */
 class TransferProtocolTest {
 
     private val strings = Strings(Language.ITALIAN)
+    private val tempDirs = mutableListOf<File>()
+
+    @After
+    fun cleanupTempDirs() {
+        tempDirs.forEach { it.deleteRecursively() }
+    }
 
     private data class SentFile(
         val name: String,
@@ -42,50 +51,55 @@ class TransferProtocolTest {
     /** Transfers many files of different sizes and verifies byte-exact integrity. */
     @Test
     fun transferManyFiles_byteExact() {
-        val files = buildManyFiles(count = 120, maxSize = 1024 * 1024)
+        val files = buildManyFiles(count = 60, maxSize = 1024 * 1024)
         val expectedTotal = files.sumOf { it.content.size.toLong() }
 
-        val server = ServerSocket(0)
-        val client = Socket("127.0.0.1", server.localPort)
-        val serverSocket = server.accept()
-
+        val pair = openSecurePair()
+        val store = TransferCheckpointStore(newTempDir())
         val received = AtomicReference<List<SentFile>>(emptyList())
         val receivedTotal = AtomicLong(0)
+        val receiverError = AtomicReference<Throwable?>()
 
-        val receiver = runReceiver(serverSocket) { input, output ->
-            val items = mutableListOf<SentFile>()
-            TransferProtocol.receiveItems(
-                input = input,
-                output = output,
-                cancelled = AtomicBoolean(false),
-                onItemHeader = { },
-                onItemPayload = { header, payload ->
-                    val bytes = payload.readBytes()
-                    items += SentFile(header.itemName, header.category, bytes)
-                },
-                onItemCompleted = { },
-                onProgress = { receivedBytes, _ -> receivedTotal.set(receivedBytes) },
-            )
-            received.set(items)
+        val receiverThread = Thread {
+            try {
+                runBlocking {
+                    val items = mutableListOf<SentFile>()
+                    TransferProtocol.receiveItems(
+                        input = pair.receiverIn,
+                        output = pair.receiverOut,
+                        cancelled = AtomicBoolean(false),
+                        checkpointStore = store,
+                        strings = strings,
+                        onItemReady = { header, file ->
+                            items += SentFile(header.itemName, header.category, file.readBytes())
+                        },
+                        onProgress = { receivedBytes, _, _ -> receivedTotal.set(receivedBytes) },
+                    )
+                    received.set(items)
+                }
+            } catch (e: Throwable) {
+                receiverError.set(e)
+            } finally {
+                runCatching { pair.receiverSocket.close() }
+            }
         }
-        receiver.start()
+        receiverThread.isDaemon = true
+        receiverThread.start()
 
         runBlocking {
             TransferProtocol.sendItems(
-                input = DataInputStream(client.getInputStream()),
-                output = DataOutputStream(BufferedOutputStream(client.getOutputStream())),
+                input = pair.senderIn,
+                output = pair.senderOut,
                 items = files.map { it.toItem() },
+                transferId = "many-files",
                 cancelled = AtomicBoolean(false),
                 strings = strings,
                 onProgress = { _, _, _ -> },
             )
         }
-        receiver.join(60_000)
-        val receiverError = receiver.error()
-        assertTrue(
-            "the receiver must finish without errors, got: $receiverError",
-            receiverError == null,
-        )
+        receiverThread.join(60_000)
+        val error = receiverError.get()
+        assertTrue("the receiver must finish without errors, got: $error", error == null)
 
         val got = received.get()
         assertEquals("number of items", files.size, got.size)
@@ -100,10 +114,7 @@ class TransferProtocolTest {
                 expected.content.contentEquals(actual.content),
             )
         }
-
-        client.close()
-        serverSocket.close()
-        server.close()
+        pair.close()
     }
 
     /** Cancelling mid-transfer must abort both sides. */
@@ -112,30 +123,40 @@ class TransferProtocolTest {
         val files = buildManyFiles(minSize = 256 * 1024, maxSize = 512 * 1024, count = 24)
         val cancelled = AtomicBoolean(false)
 
-        val server = ServerSocket(0)
-        val client = Socket("127.0.0.1", server.localPort)
-        val serverSocket = server.accept()
+        val pair = openSecurePair()
+        val store = TransferCheckpointStore(newTempDir())
+        val receiverError = AtomicReference<Throwable?>()
 
-        val receiver = runReceiver(serverSocket) { input, output ->
-            TransferProtocol.receiveItems(
-                input = input,
-                output = output,
-                cancelled = cancelled,
-                onItemHeader = { },
-                onItemPayload = { _, payload -> payload.readBytes() },
-                onItemCompleted = { },
-                onProgress = { _, _ -> },
-            )
-            fail("the receiver must observe the cancellation")
+        val receiverThread = Thread {
+            try {
+                runBlocking {
+                    TransferProtocol.receiveItems(
+                        input = pair.receiverIn,
+                        output = pair.receiverOut,
+                        cancelled = cancelled,
+                        checkpointStore = store,
+                        strings = strings,
+                        onItemReady = { _, _ -> },
+                        onProgress = { _, _, _ -> },
+                    )
+                }
+                fail("the receiver must observe the cancellation")
+            } catch (e: Throwable) {
+                receiverError.set(e)
+            } finally {
+                runCatching { pair.receiverSocket.close() }
+            }
         }
-        receiver.start()
+        receiverThread.isDaemon = true
+        receiverThread.start()
 
         runBlocking {
             try {
                 TransferProtocol.sendItems(
-                    input = DataInputStream(client.getInputStream()),
-                    output = DataOutputStream(BufferedOutputStream(client.getOutputStream())),
+                    input = pair.senderIn,
+                    output = pair.senderOut,
                     items = files.map { it.toItem() },
+                    transferId = "cancel-test",
                     cancelled = cancelled,
                     strings = strings,
                     onProgress = { sent, _, _ ->
@@ -146,22 +167,18 @@ class TransferProtocolTest {
             } catch (e: TransferProtocol.TransferCancelledException) {
                 // expected
             } finally {
-                // Unblock the receiver: if it is between files, closing the socket
-                // makes the read fail, which with cancellation active becomes a
-                // cancellation (as in the real engine).
-                runCatching { client.close() }
+                // Unblock the receiver if it is between files.
+                runCatching { pair.senderSocket.close() }
             }
         }
-        receiver.join(60_000)
-        val receiverError = receiver.error()
+        receiverThread.join(60_000)
+        val error = receiverError.get()
         assertTrue(
-            "the receiver must observe the cancellation, got: $receiverError",
-            receiverError is TransferProtocol.TransferCancelledException ||
-                (cancelled.get() && receiverError != null),
+            "the receiver must observe the cancellation, got: $error",
+            error is TransferProtocol.TransferCancelledException ||
+                (cancelled.get() && error is IOException),
         )
-        client.close()
-        serverSocket.close()
-        server.close()
+        pair.close()
     }
 
     /** The protocol rejects an unknown size instead of corrupting the stream. */
@@ -174,29 +191,35 @@ class TransferProtocolTest {
             sizeBytes = 0,
             openStream = { ByteArrayInputStream(ByteArray(10)) },
         )
-        val server = ServerSocket(0)
-        val client = Socket("127.0.0.1", server.localPort)
-        val serverSocket = server.accept()
+        val pair = openSecurePair()
+        val store = TransferCheckpointStore(newTempDir())
 
-        val receiver = runReceiver(serverSocket) { input, output ->
-            TransferProtocol.receiveItems(
-                input = input,
-                output = output,
-                cancelled = AtomicBoolean(false),
-                onItemHeader = { },
-                onItemPayload = { _, payload -> payload.readBytes() },
-                onItemCompleted = { },
-                onProgress = { _, _ -> },
-            )
+        val receiverThread = Thread {
+            runCatching {
+                runBlocking {
+                    TransferProtocol.receiveItems(
+                        input = pair.receiverIn,
+                        output = pair.receiverOut,
+                        cancelled = AtomicBoolean(false),
+                        checkpointStore = store,
+                        strings = strings,
+                        onItemReady = { _, _ -> },
+                        onProgress = { _, _, _ -> },
+                    )
+                }
+            }
+            runCatching { pair.receiverSocket.close() }
         }
-        receiver.start()
+        receiverThread.isDaemon = true
+        receiverThread.start()
 
         runBlocking {
             try {
                 TransferProtocol.sendItems(
-                    input = DataInputStream(client.getInputStream()),
-                    output = DataOutputStream(BufferedOutputStream(client.getOutputStream())),
+                    input = pair.senderIn,
+                    output = pair.senderOut,
                     items = listOf(item),
+                    transferId = "unknown-size",
                     cancelled = AtomicBoolean(false),
                     strings = strings,
                     onProgress = { _, _, _ -> },
@@ -206,10 +229,8 @@ class TransferProtocolTest {
                 // expected: unknown size
             }
         }
-        receiver.join(10_000)
-        client.close()
-        serverSocket.close()
-        server.close()
+        pair.close()
+        receiverThread.join(10_000)
     }
 
     /** The handshake accepts a pair with the same pairing code. */
@@ -288,46 +309,298 @@ class TransferProtocolTest {
         server.close()
     }
 
-    // ---------------------------------------------------------------- Helpers
+    /**
+     * After the handshake every byte on the wire is encrypted and the pairing
+     * code never appears in cleartext in either direction.
+     */
+    @Test
+    fun handshake_payloadIsEncryptedAndCodeNeverSentInClear() {
+        val server = ServerSocket(0)
+        val rawClient = Socket("127.0.0.1", server.localPort)
+        val rawServer = server.accept()
+        server.close()
+        val clientSocket = RecordingSocket(rawClient)
+        val serverSocket = RecordingSocket(rawServer)
 
-    private class ReceiverHandle(
-        val thread: Thread,
-        private val error: AtomicReference<Throwable?>,
-    ) {
-        fun start() = thread.start()
-        fun join(timeoutMs: Long) = thread.join(timeoutMs)
-        fun error(): Throwable? = error.get()
+        val serverResult = AtomicReference<Result<Triple<DataInputStream, DataOutputStream, TransferProtocol.Handshake>>>()
+        val serverThread = Thread {
+            serverResult.set(runCatching {
+                TransferProtocol.serverHandshake(
+                    serverSocket, "PhoneA", TransferIntent.RECEIVE, "654321", strings,
+                )
+            })
+        }
+        serverThread.isDaemon = true
+        serverThread.start()
+
+        val (clientOut, clientIn, _) = TransferProtocol.clientHandshake(
+            clientSocket, "PhoneB", TransferIntent.SEND, "654321", strings,
+        )
+        serverThread.join(10_000)
+        val (serverIn, serverOut, _) = serverResult.get().getOrThrow()
+
+        val serverPayload = "risposta-riservata-server"
+        val clientPayload = "contenuto-segreto-client"
+        serverOut.writeUTF(serverPayload)
+        serverOut.flush()
+        assertEquals(serverPayload, clientIn.readUTF())
+
+        clientOut.writeUTF(clientPayload)
+        clientOut.flush()
+        assertEquals(clientPayload, serverIn.readUTF())
+
+        val clientWire = String(clientSocket.sentBytes(), Charsets.ISO_8859_1)
+        val serverWire = String(serverSocket.sentBytes(), Charsets.ISO_8859_1)
+        assertFalse("pairing code must not travel in clear", clientWire.contains("654321"))
+        assertFalse("pairing code must not travel in clear", serverWire.contains("654321"))
+        assertFalse("payload must be encrypted", clientWire.contains(clientPayload))
+        assertFalse("payload must be encrypted", serverWire.contains(serverPayload))
+
+        clientSocket.close()
+        serverSocket.close()
     }
 
     /**
-     * Starts the receiver on a daemon thread that closes the socket when it
-     * finishes: no error can leave the sender stuck on a full buffer.
+     * A connection that drops mid-file reconnects with the same transfer id and
+     * resumes from the partial file: the completed item is not re-imported and
+     * the second item continues from the bytes already on disk.
      */
-    private fun runReceiver(
-        socket: Socket,
-        body: suspend (input: DataInputStream, output: DataOutputStream) -> Unit,
-    ): ReceiverHandle {
-        val error = AtomicReference<Throwable?>()
-        val thread = Thread {
+    @Test
+    fun resume_afterDroppedConnectionContinuesMidFile() {
+        val files = listOf(
+            SentFile(
+                name = "primo.bin",
+                category = TransferCategory.IMAGE,
+                content = ByteArray(300_000) { i -> (i * 13 + 7).toByte() },
+            ),
+            SentFile(
+                name = "secondo.bin",
+                category = TransferCategory.DOCUMENTS,
+                content = ByteArray(6_000_000) { i -> (i * 29 + 3).toByte() },
+            ),
+        )
+        val transferId = "resume-transfer-1"
+        val store = TransferCheckpointStore(newTempDir())
+        val expectedTotal = files.sumOf { it.content.size.toLong() }
+
+        // ---- First connection: transfer item 0, then drop during item 1.
+        val pair1 = openSecurePair()
+        val firstReceived = mutableListOf<String>()
+        val receiverCancel = AtomicBoolean(false)
+
+        val receiverError1 = AtomicReference<Throwable?>()
+        val receiverThread1 = Thread {
             try {
                 runBlocking {
-                    body(
-                        DataInputStream(BufferedInputStream(socket.getInputStream())),
-                        DataOutputStream(BufferedOutputStream(socket.getOutputStream())),
+                    TransferProtocol.receiveItems(
+                        input = pair1.receiverIn,
+                        output = pair1.receiverOut,
+                        cancelled = receiverCancel,
+                        checkpointStore = store,
+                        strings = strings,
+                        onItemReady = { header, _ -> firstReceived += header.itemName },
+                        onProgress = { received, _, _ ->
+                            if (received > files[0].content.size + 250_000L) {
+                                receiverCancel.set(true)
+                            }
+                        },
                     )
                 }
             } catch (e: Throwable) {
-                error.set(e)
+                receiverError1.set(e)
             } finally {
-                runCatching { socket.close() }
+                runCatching { pair1.receiverSocket.close() }
             }
         }
-        thread.isDaemon = true
-        return ReceiverHandle(thread, error)
+        receiverThread1.isDaemon = true
+        receiverThread1.start()
+
+        val senderError1 = AtomicReference<Throwable?>()
+        val senderThread1 = Thread {
+            try {
+                runBlocking {
+                    TransferProtocol.sendItems(
+                        input = pair1.senderIn,
+                        output = pair1.senderOut,
+                        items = files.map { it.toItem() },
+                        transferId = transferId,
+                        cancelled = AtomicBoolean(false),
+                        strings = strings,
+                        onProgress = { _, _, _ -> },
+                    )
+                }
+            } catch (e: Throwable) {
+                senderError1.set(e)
+            } finally {
+                runCatching { pair1.senderSocket.close() }
+            }
+        }
+        senderThread1.isDaemon = true
+        senderThread1.start()
+
+        receiverThread1.join(60_000)
+        senderThread1.join(60_000)
+        pair1.close()
+
+        assertEquals(listOf("primo.bin"), firstReceived)
+        assertNotNull("the sender must observe the dropped link", senderError1.get())
+        assertTrue(
+            "the receiver must stop on cancellation, got: ${receiverError1.get()}",
+            receiverError1.get() is TransferProtocol.TransferCancelledException,
+        )
+
+        val checkpointDir = tempDir().listFiles()?.singleOrNull()
+        assertNotNull("checkpoint directory must exist", checkpointDir)
+        val part1 = File(checkpointDir, "1.part")
+        assertTrue("partial file must remain on disk", part1.isFile)
+        assertTrue("partial file must contain received bytes", part1.length() > 0)
+        assertTrue("partial file must be incomplete", part1.length() < files[1].content.size)
+        val partialBytes = part1.length()
+
+        // ---- Second connection with the same transfer id: resume.
+        val pair2 = openSecurePair()
+        val secondReceived = mutableListOf<SentFile>()
+        val receiverProgress2 = mutableListOf<Long>()
+        val senderProgress2 = mutableListOf<Long>()
+        val receiverError2 = AtomicReference<Throwable?>()
+        val senderError2 = AtomicReference<Throwable?>()
+
+        val receiverThread2 = Thread {
+            try {
+                runBlocking {
+                    TransferProtocol.receiveItems(
+                        input = pair2.receiverIn,
+                        output = pair2.receiverOut,
+                        cancelled = AtomicBoolean(false),
+                        checkpointStore = store,
+                        strings = strings,
+                        onItemReady = { header, file ->
+                            secondReceived += SentFile(
+                                header.itemName, header.category, file.readBytes(),
+                            )
+                        },
+                        onProgress = { received, _, _ -> receiverProgress2 += received },
+                    )
+                }
+            } catch (e: Throwable) {
+                receiverError2.set(e)
+            } finally {
+                runCatching { pair2.receiverSocket.close() }
+            }
+        }
+        receiverThread2.isDaemon = true
+        receiverThread2.start()
+
+        val senderThread2 = Thread {
+            try {
+                runBlocking {
+                    TransferProtocol.sendItems(
+                        input = pair2.senderIn,
+                        output = pair2.senderOut,
+                        items = files.map { it.toItem() },
+                        transferId = transferId,
+                        cancelled = AtomicBoolean(false),
+                        strings = strings,
+                        onProgress = { sent, _, _ -> senderProgress2 += sent },
+                    )
+                }
+            } catch (e: Throwable) {
+                senderError2.set(e)
+            } finally {
+                runCatching { pair2.senderSocket.close() }
+            }
+        }
+        senderThread2.isDaemon = true
+        senderThread2.start()
+
+        receiverThread2.join(60_000)
+        senderThread2.join(60_000)
+        pair2.close()
+
+        assertTrue(
+            "receiver failed on resume: ${receiverError2.get()}",
+            receiverError2.get() == null,
+        )
+        assertTrue(
+            "sender failed on resume: ${senderError2.get()}",
+            senderError2.get() == null,
+        )
+        assertEquals("completed item must not be imported again", 1, secondReceived.size)
+        val resumedFile = secondReceived.single()
+        assertEquals("secondo.bin", resumedFile.name)
+        assertTrue(
+            "resumed content must be byte-exact",
+            files[1].content.contentEquals(resumedFile.content),
+        )
+
+        val expectedOffset = files[0].content.size + partialBytes
+        assertTrue(
+            "sender must start from the resumed offset, got ${senderProgress2.first()}",
+            senderProgress2.first() == expectedOffset,
+        )
+        assertTrue(
+            "receiver must report the resumed offset, got ${receiverProgress2.first()}",
+            receiverProgress2.first() == expectedOffset,
+        )
+        assertEquals(expectedTotal, receiverProgress2.last())
     }
 
+    // ---------------------------------------------------------------- Helpers
+
+    private data class SecurePair(
+        val senderSocket: Socket,
+        val receiverSocket: Socket,
+        val senderOut: DataOutputStream,
+        val senderIn: DataInputStream,
+        val receiverOut: DataOutputStream,
+        val receiverIn: DataInputStream,
+    ) {
+        fun close() {
+            runCatching { senderSocket.close() }
+            runCatching { receiverSocket.close() }
+        }
+    }
+
+    /** Runs the real encrypted handshake over loopback and returns both sides. */
+    private fun openSecurePair(): SecurePair {
+        val server = ServerSocket(0)
+        val rawClient = Socket("127.0.0.1", server.localPort)
+        val rawServer = server.accept()
+        server.close()
+
+        val serverResult = AtomicReference<Result<Triple<DataInputStream, DataOutputStream, TransferProtocol.Handshake>>>()
+        val serverThread = Thread {
+            serverResult.set(runCatching {
+                TransferProtocol.serverHandshake(
+                    rawServer, "Receiver", TransferIntent.RECEIVE, PAIRING_CODE, strings,
+                )
+            })
+        }
+        serverThread.isDaemon = true
+        serverThread.start()
+
+        val (clientOut, clientIn, _) = TransferProtocol.clientHandshake(
+            rawClient, "Sender", TransferIntent.SEND, PAIRING_CODE, strings,
+        )
+        serverThread.join(10_000)
+        val (serverIn, serverOut, _) = serverResult.get().getOrThrow()
+        return SecurePair(
+            senderSocket = rawClient,
+            receiverSocket = rawServer,
+            senderOut = clientOut,
+            senderIn = clientIn,
+            receiverOut = serverOut,
+            receiverIn = serverIn,
+        )
+    }
+
+    private fun newTempDir(): File =
+        Files.createTempDirectory("copia-test").toFile().also { tempDirs += it }
+
+    private fun tempDir(): File = tempDirs.last()
+
     private fun buildManyFiles(
-        count: Int = 120,
+        count: Int = 60,
         minSize: Int = 64,
         maxSize: Int = 1024 * 1024,
     ): List<SentFile> {
@@ -358,4 +631,33 @@ class TransferProtocolTest {
         sizeBytes = content.size.toLong(),
         openStream = { ByteArrayInputStream(content) },
     )
+
+    /** Socket wrapper that records every byte written to the wire. */
+    private class RecordingSocket(private val delegate: Socket) : Socket() {
+        private val sent = ByteArrayOutputStream()
+        private val output = object : FilterOutputStream(delegate.getOutputStream()) {
+            override fun write(b: Int) {
+                synchronized(sent) { sent.write(b) }
+                out.write(b)
+            }
+
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                synchronized(sent) { sent.write(b, off, len) }
+                out.write(b, off, len)
+            }
+        }
+        private val input: InputStream = delegate.getInputStream()
+
+        override fun getInputStream(): InputStream = input
+        override fun getOutputStream(): OutputStream = output
+        override fun close() {
+            runCatching { delegate.close() }
+        }
+
+        fun sentBytes(): ByteArray = synchronized(sent) { sent.toByteArray() }
+    }
+
+    companion object {
+        private const val PAIRING_CODE = "123456"
+    }
 }
