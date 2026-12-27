@@ -27,3 +27,6 @@ local.properties
 /.claude
 /.agents
 skills-lock.json
+
+/.bug-hunter
+/.superpowers
